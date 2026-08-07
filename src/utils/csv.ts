@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 function escapeCell(value: string): string {
@@ -17,4 +17,62 @@ export function writeCsvFile(filePath: string, header: string[], rows: string[][
   mkdirSync(dirname(filePath), { recursive: true });
   writeFileSync(filePath, `${lines.join('\r\n')}\r\n`, 'utf8');
   return filePath;
+}
+
+/**
+ * Parses a CSV into rows of cells, handling quoted fields and embedded newlines.
+ *
+ * Small on purpose. Exports from this app are flat customer tables, so there is no reason to
+ * take on a CSV library — but quoted commas do show up in address fields, and splitting on ','
+ * would corrupt them silently.
+ */
+export function parseCsv(content: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < content.length; i += 1) {
+    const char = content[i];
+
+    if (inQuotes) {
+      if (char === '"') {
+        if (content[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += char;
+      }
+      continue;
+    }
+
+    if (char === '"') {
+      inQuotes = true;
+    } else if (char === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (char !== '\r') {
+      cell += char;
+    }
+  }
+
+  if (cell !== '' || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+export function readCsvFile(filePath: string): string[][] {
+  // The app can emit Shift_JIS, but every export this suite triggers asks for UTF-8 explicitly.
+  return parseCsv(readFileSync(filePath, 'utf8'));
 }

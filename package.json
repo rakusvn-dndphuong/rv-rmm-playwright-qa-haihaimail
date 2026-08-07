@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "playwright test --project=chromium",
+    "test": "playwright test --project=unit --project=chromium",
+    "test:unit": "playwright test --project=unit",
     "test:all": "playwright test",
     "test:smoke": "playwright test --project=chromium tests/smoke",
     "test:ui": "playwright test --ui",

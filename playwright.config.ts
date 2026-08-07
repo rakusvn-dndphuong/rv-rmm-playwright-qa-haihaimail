@@ -48,6 +48,12 @@ export default defineConfig<TestOptions>({
       name: 'setup',
       testMatch: /.*\.setup\.ts/,
     },
+    // Pure helpers, no browser and no session. Kept as its own project so a broken environment
+    // never stops us from checking the parsing and formatting code.
+    {
+      name: 'unit',
+      testMatch: /tests[\\/]unit[\\/].*\.spec\.ts/,
+    },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
