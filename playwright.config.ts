@@ -14,7 +14,6 @@ export default defineConfig<TestOptions>({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
 
   timeout: 60_000,
   expect: { timeout: 10_000 },
@@ -54,21 +53,32 @@ export default defineConfig<TestOptions>({
       name: 'unit',
       testMatch: /tests[\\/]unit[\\/].*\.spec\.ts/,
     },
+    // One worker, and the reason is the app rather than the tests.
+    //
+    // Every browser project shares one tenant session, and the app keeps its double-submit token
+    // (Ethna's `uniqid`) in that session. Concurrent tabs overwrite each other's token, so posts
+    // start coming back as the login screen and failures land on whichever test was unlucky.
+    // Measured on the full suite: 6 workers gave 16 failures, 1 worker gave 33 passes.
+    //
+    // Raising this needs one login per worker, which needs more tenant accounts than we have.
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
+      workers: 1,
     },
     // The two below stand ready for cross-browser regression runs; `npm test` skips them.
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
+      workers: 1,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
+      workers: 1,
     },
   ],
 });

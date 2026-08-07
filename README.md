@@ -42,10 +42,12 @@ purpose, so code moves between the two without renaming anything:
 | `TEST_USERNAME`  | `TTAccount02`          | login id                            |
 | `TEST_PASSWORD`  | —                      | password                            |
 
-> **Account lockout is real.** The app locks an account after 1-5 wrong passwords and keeps it
-> locked for 15 minutes up to 24 hours. Check the password before you run anything. This is also
-> why the suite logs in once in a setup project and shares the session — workers never log in
-> on their own.
+> **Check the password before your first run.** Account lockout is a tenant setting under
+> 各種設定 → システム設定 → アカウントロックの設定. On `TTAccount02` it currently reads 利用しない, so
+> lockout is **off** — but the stored values behind it are 3 failures, unlock after 15 minutes,
+> and anyone can switch it back on at any time. Treat the off state as luck, not as licence.
+> This is also why the suite logs in once in a setup project and shares the session: workers
+> never touch the login form on their own.
 
 ## Running
 
@@ -103,6 +105,15 @@ Chromium is reused as-is.
   our own copies in `src/components/` and `src/pages/`, taken verbatim from the live DOM, and
   they need re-checking each release.
 - **Modal mail previews live in an iframe** (ThickBox) — reach them with `frameLocator()`.
+- **One browser worker, and the app is the reason.** All browser projects share a single tenant
+  session, and the app keeps its double-submit token in that session. Concurrent tabs overwrite
+  each other's token, posts start returning the login screen, and the failure lands on whichever
+  test was unlucky rather than the one that caused it. Measured on the full suite: 6 workers gave
+  16 failures, 1 worker gave 33 passes, repeatedly. Raising it needs one login per worker, which
+  needs tenant accounts we do not have.
+- **The public inquiry form is a separate origin** — same host, port 8002, no login, and its
+  fields live inside an `<iframe srcdoc>` running Vue. Nothing there is reachable from the top
+  document.
 
 ## What this suite will not do
 

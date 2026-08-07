@@ -1,0 +1,48 @@
+# Coverage against 重要機能テスト第7版 v10.4
+
+Source of truth: Google Sheet `1bQx7Cb_jed5GZnZ23HK2PeAcgFit3cEVeL-4OBcA3Ug`, tab
+`Important function test 7th version`. 19 modules, 736 cases run manually today.
+
+Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
+
+## Automated
+
+| Manual case                            | Spec                                         | Notes                                                                                          |
+| -------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 0.事前準備 #1 Login                    | `setup/auth.setup.ts`, `smoke/login.spec.ts` | One login per suite, shared as storage state                                                   |
+| 0.事前準備 #2 Export customer record   | `customer/CustomerCsvExport.flow.spec.ts`    | Direct download, not a queued job. Covers Shift_JIS default and the UTF-8 option               |
+| 0.事前準備 #3 Clear customer record    | `customer/CustomerCsv.flow.spec.ts`          | Bulk delete, scoped to rows the run created                                                    |
+| 0.事前準備 #4 配信リスト確定タイミング | `setting/BasicSetting.flow.spec.ts`          | Switches the setting and restores it                                                           |
+| 0.事前準備 #8 API setting              | `setting/BasicSetting.flow.spec.ts`          | Read-only: token exists, API IP restriction is しない. Regeneration deliberately not automated |
+| 1.顧客登録 #1 CSV一括登録              | `customer/CustomerCsv.flow.spec.ts`          | Single column mapped to メールアドレス                                                         |
+| 1.顧客登録 #2 Form registration        | `form/InquiryFormRegistration.flow.spec.ts`  | Full path: public form on port 8002 → customer record → cleanup                                |
+| (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                         |
+| (helpers)                              | `unit/csv.spec.ts`                           | CSV parsing and escaping, no browser needed                                                    |
+
+## Not automated, with the reason
+
+| Manual case                                                                      | Why not                                                                                                                |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 0.事前準備 #5 Back number                                                        | Belongs to グループ配信; the group screens are not mapped yet                                                          |
+| 0.事前準備 #6/#7 Register customers into copy-source group/plan                  | Same — needs the group and step-mail screens                                                                           |
+| 1.顧客登録 #3 Kara mail                                                          | Registration by sending an empty mail. The suite has no way to send mail from a test                                   |
+| 1.顧客登録 #4/#5 Copy delivery list                                              | Depends on groups and step-mail plans                                                                                  |
+| 2. Group mail (154 cases)                                                        | The largest module. Needs the four-step mail wizard plus delivery verification                                         |
+| 4. Step mail, 5. Delivery status, 7. A/B test, 8/10. MA, 11. CV, 12. Follow mail | Not started                                                                                                            |
+| 15. API (36 cases)                                                               | An API token exists, so this is reachable — but every call counts against a hard limit of 240 requests per day per API |
+| 17/18/19. Inquiry form responses, popup, appointment form                        | Only the form-registration path is covered so far                                                                      |
+
+## Things the manual suite says that the app does not do
+
+Worth raising with the team rather than quietly working around:
+
+1. **「メール送信時」 does not exist.** 配信リストを確定するタイミング offers exactly two options,
+   メール作成時 and 配信直前. Manual steps referring to a third value need re-mapping.
+   `setting/BasicSetting.flow.spec.ts` asserts the absence, so this stays visible.
+
+## Checks that cannot move here at all
+
+- Receiving mail on a docomo feature phone, on an `@softbank.ne.jp` SMS address, or checking for
+  broken glyphs per handset — the manual sheet itself marks that behaviour as expected.
+- Anything requiring a yahoo or softbank sign-in; the VN team cannot log into those accounts and
+  relies on JP support (tab `JP_Support` of the sheet).
