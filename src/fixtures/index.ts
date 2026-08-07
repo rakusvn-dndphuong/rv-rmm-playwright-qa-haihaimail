@@ -5,6 +5,7 @@ import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
 import { CsvExportWizardPage } from '@pages/customer/csv-export-wizard.page';
 import { CustomerListPage } from '@pages/customer/customer-list.page';
 import { LoginPage } from '@pages/login.page';
+import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
 import type { TestOptions } from './options';
 
@@ -14,6 +15,7 @@ type PageFixtures = {
   customerList: CustomerListPage;
   csvWizard: CsvBulkWizardPage;
   csvExport: CsvExportWizardPage;
+  basicSetting: BasicSettingPage;
   /**
    * Prefix for every piece of data this test creates.
    *
@@ -45,6 +47,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   csvExport: async ({ page }, use) => {
     await use(new CsvExportWizardPage(page));
+  },
+
+  basicSetting: async ({ page }, use) => {
+    await use(new BasicSettingPage(page));
   },
 
   dataNamespace: async ({ runId }, use, testInfo) => {
