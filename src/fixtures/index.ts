@@ -1,6 +1,8 @@
 import { test as base, expect } from '@playwright/test';
 
 import { GlobalNav } from '@components/global-nav';
+import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
+import { CustomerListPage } from '@pages/customer/customer-list.page';
 import { LoginPage } from '@pages/login.page';
 
 import type { TestOptions } from './options';
@@ -8,6 +10,8 @@ import type { TestOptions } from './options';
 type PageFixtures = {
   loginPage: LoginPage;
   globalNav: GlobalNav;
+  customerList: CustomerListPage;
+  csvWizard: CsvBulkWizardPage;
   /**
    * Prefix for every piece of data this test creates.
    *
@@ -27,6 +31,14 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   globalNav: async ({ page }, use) => {
     await use(new GlobalNav(page));
+  },
+
+  customerList: async ({ page }, use) => {
+    await use(new CustomerListPage(page));
+  },
+
+  csvWizard: async ({ page }, use) => {
+    await use(new CsvBulkWizardPage(page));
   },
 
   dataNamespace: async ({ runId }, use, testInfo) => {
