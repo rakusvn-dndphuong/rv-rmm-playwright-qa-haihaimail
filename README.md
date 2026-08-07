@@ -86,6 +86,10 @@ tests/
 Projects in `playwright.config.ts`: `setup` (login) → `chromium` (default), plus `firefox` and
 `webkit` standing by for cross-browser runs, and `unit` which needs neither browser nor session.
 
+The Firefox and WebKit projects were run against the real environment, not just declared —
+`--project=firefox` and `--project=webkit` both pass the smoke suite, and the session captured in
+Chromium is reused as-is.
+
 ## Things about this app that shape the tests
 
 - **Front-controller routing.** Screens are `index.php?action=<X>`, not paths. Use
