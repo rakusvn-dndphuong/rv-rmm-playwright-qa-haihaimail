@@ -4,6 +4,8 @@ import { GlobalNav } from '@components/global-nav';
 import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
 import { CsvExportWizardPage } from '@pages/customer/csv-export-wizard.page';
 import { CustomerListPage } from '@pages/customer/customer-list.page';
+import { InquiryFormDetailPage } from '@pages/form/inquiry-form-detail.page';
+import { InquiryFormListPage } from '@pages/form/inquiry-form-list.page';
 import { LoginPage } from '@pages/login.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
@@ -16,6 +18,8 @@ type PageFixtures = {
   csvWizard: CsvBulkWizardPage;
   csvExport: CsvExportWizardPage;
   basicSetting: BasicSettingPage;
+  inquiryFormList: InquiryFormListPage;
+  inquiryFormDetail: InquiryFormDetailPage;
   /**
    * Prefix for every piece of data this test creates.
    *
@@ -51,6 +55,14 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   basicSetting: async ({ page }, use) => {
     await use(new BasicSettingPage(page));
+  },
+
+  inquiryFormList: async ({ page }, use) => {
+    await use(new InquiryFormListPage(page));
+  },
+
+  inquiryFormDetail: async ({ page }, use) => {
+    await use(new InquiryFormDetailPage(page));
   },
 
   dataNamespace: async ({ runId }, use, testInfo) => {
