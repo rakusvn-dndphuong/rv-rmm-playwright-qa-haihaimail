@@ -1,4 +1,4 @@
-import type { Dialog, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { BasePage } from '@pages/base.page';
 
@@ -83,38 +83,13 @@ export class CsvBulkWizardPage extends BasePage {
     await this.columnSelect(index).selectOption({ label: databaseField });
   }
 
-  /**
-   * Clicks a wizard button that submits through `buttonDeSubmit()` and accepts every dialog it
-   * raises.
-   *
-   * Two dialogs come up, and both have to be accepted:
-   *
-   *   1. the JS confirm in the onclick handler (「…を実行します。よろしいですか？」)
-   *   2. the beforeunload prompt, because `buttonDeSubmit` only calls `setShowAlertLeavePage(false)`
-   *      when its fifth argument is passed, and these buttons do not pass it
-   *
-   * Playwright dismisses any dialog nobody handles. Handling only the first one leaves the
-   * second dismissed, which cancels the navigation — the click appears to work, the page stays
-   * put, and no job is ever queued. That failure looks nothing like its cause, so keep the
-   * listener attached across the whole submit.
-   */
-  private async submitThroughDialogs(button: Locator): Promise<void> {
-    const acceptDialog = (dialog: Dialog): void => void dialog.accept();
-
-    this.page.on('dialog', acceptDialog);
-    try {
-      await button.click();
-      await this.page.waitForLoadState('domcontentloaded');
-    } finally {
-      this.page.off('dialog', acceptDialog);
-    }
-  }
-
+  /** Confirms the import. Raises 「一括登録を実行します。よろしいですか？」 plus a beforeunload prompt. */
   async submitRegister(): Promise<void> {
-    await this.submitThroughDialogs(this.registerButton);
+    await this.clickThroughDialogs(this.registerButton);
   }
 
+  /** Confirms the deletion. Same dialog pair as submitRegister. */
   async submitDelete(): Promise<void> {
-    await this.submitThroughDialogs(this.deleteButton);
+    await this.clickThroughDialogs(this.deleteButton);
   }
 }
