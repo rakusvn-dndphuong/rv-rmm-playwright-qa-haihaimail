@@ -24,6 +24,7 @@ export const env = {
 
 export const TENANT_BASE_URL = `https://${env.hostname}/${env.tenantPath}/`;
 export const ADMIN_BASE_URL = `https://${env.hostname}/admin/`;
+export const API_BASE_URL = `${TENANT_BASE_URL}api/v1/`;
 
 /** Storage state written by tests/setup/auth.setup.ts and shared by every worker. */
 export const STORAGE_STATE = 'playwright/.auth/tenant.json';

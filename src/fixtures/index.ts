@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 
+import { RmmApiClient } from '@api/rmm-api-client';
 import { GlobalNav } from '@components/global-nav';
 import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
 import { CsvExportWizardPage } from '@pages/customer/csv-export-wizard.page';
@@ -32,6 +33,13 @@ type PageFixtures = {
    * which runs even when the test fails.
    */
   customerRecords: CustomerRecordTracker;
+  /**
+   * API client authenticated with the tenant's existing token.
+   *
+   * The token is read from 基本設定 at runtime rather than kept in the repo — it is a secret, and
+   * regenerating it would break whatever else is using it.
+   */
+  rmmApi: RmmApiClient;
   /**
    * Prefix for every piece of data this test creates.
    *
@@ -93,6 +101,19 @@ export const test = base.extend<TestOptions & PageFixtures>({
     const { tracker, tracked } = createTracker();
     await use(tracker);
     await deleteTrackedRecords(csvWizard, tracked, testInfo);
+  },
+
+  rmmApi: async ({ playwright, basicSetting }, use) => {
+    await basicSetting.goto();
+    const token = (await basicSetting.apiToken.innerText()).trim();
+
+    const context = await playwright.request.newContext({
+      ignoreHTTPSErrors: true,
+      extraHTTPHeaders: { 'X-HM-APITOKEN': token },
+    });
+
+    await use(new RmmApiClient(context));
+    await context.dispose();
   },
 
   dataNamespace: async ({ runId }, use, testInfo) => {
