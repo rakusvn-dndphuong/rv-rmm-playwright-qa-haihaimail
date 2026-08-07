@@ -50,7 +50,8 @@ purpose, so code moves between the two without renaming anything:
 ## Running
 
 ```bash
-npm test              # chromium only, the day-to-day command
+npm test              # unit + chromium, the day-to-day command
+npm run test:unit     # pure helpers, no browser and no environment needed
 npm run test:smoke    # smoke tests
 npm run test:ui       # Playwright UI mode
 npm run test:debug    # step through with the inspector
@@ -77,9 +78,13 @@ src/
   utils/                 CSV, files, dates
 tests/
   setup/auth.setup.ts    logs in once, writes playwright/.auth/tenant.json
+  unit/                  pure helpers, runs without a browser or a session
   smoke/                 does the framework still reach the app at all
   <module>/              one folder per module of the 重要機能テスト suite
 ```
+
+Projects in `playwright.config.ts`: `setup` (login) → `chromium` (default), plus `firefox` and
+`webkit` standing by for cross-browser runs, and `unit` which needs neither browser nor session.
 
 ## Things about this app that shape the tests
 

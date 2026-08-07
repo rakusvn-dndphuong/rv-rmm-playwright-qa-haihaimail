@@ -40,8 +40,21 @@ export class CustomerListPage extends BasePage {
 - Live in `src/pages/<feature>/<screen>-page.ts`, class named `<Screen>Page`.
 - Hold locators and actions. **No `expect` inside a page object** — assertions belong in specs,
   where a reader can see what the test claims.
-- Extend `BasePage` to get `page`, `main`, and `gotoAction()`.
+- Extend `BasePage` to get `page`, `main`, `gotoAction()` and `clickThroughDialogs()`.
 - Public methods get a JSDoc line when the behaviour is not obvious from the name.
+
+### Submitting a form
+
+Use `clickThroughDialogs(control)` for anything that submits. The app's buttons call
+`buttonDeSubmit()`, which raises a JS confirm and leaves the beforeunload prompt armed —
+two dialogs, both needing acceptance. Playwright dismisses whatever nobody handles, so a plain
+`.click()` cancels the navigation and the page just sits there looking like the click missed.
+
+```ts
+async submitRegister(): Promise<void> {
+  await this.clickThroughDialogs(this.registerButton);
+}
+```
 
 ## Specs
 
