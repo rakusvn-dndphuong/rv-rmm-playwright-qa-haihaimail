@@ -1,2 +1,109 @@
 # rv-rmm-playwright-qa
-RMM Playwright QA Working
+
+End-to-end tests for RMM (配配メール), built on Playwright and TypeScript.
+
+The target is the **重要機能テスト第7版** suite — 19 modules, 736 cases currently run by hand. This
+repo automates the full-app path: real login, real admin screens, real data.
+
+## What already exists elsewhere
+
+Worth knowing before you add anything here, so we don't build the same thing twice:
+
+| Where                                  | What it covers                                                        | State                         |
+| -------------------------------------- | --------------------------------------------------------------------- | ----------------------------- |
+| `haihai-dev/haihaiSend/test/e2e_core/` | popup + coupon only                                                   | alive but idle since May 2026 |
+| `haihai-frontend/tools/e2e/`           | built widgets/forms on a static server with MSW mocks — never logs in | active                        |
+| `haihai-frontend/tools/vrt/`           | visual regression on components                                       | active                        |
+| `haihai-dev/haihaiSend/test/e2e/`      | Puppeteer                                                             | dead since 2022               |
+
+This repo fills the gap none of them touch: logging into a tenant and driving the admin UI.
+
+## Requirements
+
+- Node.js 20 or newer
+- Network access to the test host (it lives on the internal `.hdomain` network)
+- A tenant account. **Read the warning about account lockout below before your first run.**
+
+## Setup
+
+```bash
+npm install
+cp env.example .env      # then fill in TEST_PASSWORD
+npx playwright install chromium   # only if the browser is not cached yet
+```
+
+`.env` holds credentials and is git-ignored. The variable names match `e2e_core` in haihai-dev on
+purpose, so code moves between the two without renaming anything:
+
+| Variable         | Example                | Meaning                             |
+| ---------------- | ---------------------- | ----------------------------------- |
+| `TEST_HOSTNAME`  | `haihaivmrv32.hdomain` | test host, no scheme                |
+| `TEST_LOGIN_URL` | `TTAccount02`          | path segment identifying the tenant |
+| `TEST_USERNAME`  | `TTAccount02`          | login id                            |
+| `TEST_PASSWORD`  | —                      | password                            |
+
+> **Account lockout is real.** The app locks an account after 1-5 wrong passwords and keeps it
+> locked for 15 minutes up to 24 hours. Check the password before you run anything. This is also
+> why the suite logs in once in a setup project and shares the session — workers never log in
+> on their own.
+
+## Running
+
+```bash
+npm test              # chromium only, the day-to-day command
+npm run test:smoke    # smoke tests
+npm run test:ui       # Playwright UI mode
+npm run test:debug    # step through with the inspector
+npm run test:all      # add firefox and webkit
+npm run report        # open the last HTML report
+
+npm run typecheck
+npm run lint
+npm run format
+```
+
+Artifacts land in `playwright-report/` (HTML) and `test-results/` (traces, screenshots, video).
+Traces are captured on first retry; screenshots and video only on failure.
+
+## Layout
+
+```
+src/
+  config/env.ts          environment variables, base URLs, actionUrl() helper
+  fixtures/              the `test` and `expect` every spec imports
+  pages/                 page objects — locators and actions, no assertions
+  components/            reusable pieces of chrome (global nav, modals)
+  data/factories/        test data builders
+  utils/                 CSV, files, dates
+tests/
+  setup/auth.setup.ts    logs in once, writes playwright/.auth/tenant.json
+  smoke/                 does the framework still reach the app at all
+  <module>/              one folder per module of the 重要機能テスト suite
+```
+
+## Things about this app that shape the tests
+
+- **Front-controller routing.** Screens are `index.php?action=<X>`, not paths. Use
+  `actionUrl('CustHome')` and jump straight there instead of clicking down menus.
+- **A bare `index.php` is always the login screen**, even with a live session. Navigating there
+  to "go home" will look like a broken login.
+- **Self-signed certificate**, so `ignoreHTTPSErrors: true` is not optional.
+- **No `data-testid` anywhere in production UI.** Locators lean on roles, labels and text, with
+  `[name="..."]` as the fallback the Smarty templates make available.
+- **Japanese labels are hard-coded in `.tpl` templates**, with no locale file to import. We keep
+  our own copies in `src/components/` and `src/pages/`, taken verbatim from the live DOM, and
+  they need re-checking each release.
+- **Modal mail previews live in an iframe** (ThickBox) — reach them with `frameLocator()`.
+
+## What this suite will not do
+
+Some checks in the manual suite cannot move here, and pretending otherwise would be worse than
+saying so:
+
+- Receiving mail on a docomo feature phone, an `@softbank.ne.jp` SMS address, or checking for
+  broken glyphs per handset. The manual sheet marks that behaviour as expected, not a defect.
+- Anything needing a yahoo or softbank sign-in — the VN team cannot log into those and relies on
+  JP support.
+
+Click and open counts _can_ be automated, but they lag behind the action. Poll for them with
+`expect.poll`; never paper over the delay with a fixed wait.

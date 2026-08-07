@@ -1,0 +1,68 @@
+import { defineConfig, devices } from '@playwright/test';
+
+import { STORAGE_STATE, TENANT_BASE_URL } from './src/config/env';
+import type { TestOptions } from './src/fixtures/options';
+
+// Computed once in the main process and passed down through `use`, so every worker in a run
+// shares the same data prefix.
+const runId = process.env.E2E_RUN_ID ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+
+export default defineConfig<TestOptions>({
+  testDir: './tests',
+  outputDir: './test-results',
+
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+
+  reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+
+  use: {
+    runId,
+    baseURL: TENANT_BASE_URL,
+
+    // The test host serves a self-signed certificate. Without this flag every navigation dies
+    // with ERR_CERT_AUTHORITY_INVALID. The e2e_core suite in haihai-dev sets it too.
+    ignoreHTTPSErrors: true,
+
+    // 配配メール runs in Japanese here, and delivery scheduling is computed in JST.
+    locale: 'ja-JP',
+    timezoneId: 'Asia/Tokyo',
+
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+
+    // Playwright defaults both of these to 0, meaning wait forever. Finite ceilings make a
+    // hung app fail at the action that caused it instead of burning the full 60s test timeout.
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
+  },
+
+  projects: [
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
+      dependencies: ['setup'],
+    },
+    // The two below stand ready for cross-browser regression runs; `npm test` skips them.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], storageState: STORAGE_STATE },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'], storageState: STORAGE_STATE },
+      dependencies: ['setup'],
+    },
+  ],
+});

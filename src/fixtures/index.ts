@@ -1,0 +1,37 @@
+import { test as base, expect } from '@playwright/test';
+
+import { GlobalNav } from '@components/global-nav';
+import { LoginPage } from '@pages/login.page';
+
+import type { TestOptions } from './options';
+
+type PageFixtures = {
+  loginPage: LoginPage;
+  globalNav: GlobalNav;
+  /**
+   * Prefix for every piece of data this test creates.
+   *
+   * The suite shares a single `TTAccount02` account, so we cannot hand each worker its own
+   * login the way the Playwright docs recommend. Namespacing makes up for it: a worker only
+   * ever touches rows carrying its own prefix, which keeps parallel runs from colliding.
+   */
+  dataNamespace: string;
+};
+
+export const test = base.extend<TestOptions & PageFixtures>({
+  runId: ['local', { option: true }],
+
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+
+  globalNav: async ({ page }, use) => {
+    await use(new GlobalNav(page));
+  },
+
+  dataNamespace: async ({ runId }, use, testInfo) => {
+    await use(`e2e_w${testInfo.parallelIndex}_${runId}`);
+  },
+});
+
+export { expect };
