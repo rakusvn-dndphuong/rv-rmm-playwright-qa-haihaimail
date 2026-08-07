@@ -1,7 +1,5 @@
-import { CUSTOMER_FIELD } from '@data/factories/customer.factory';
 import { expect, test } from '@fixtures/index';
 import { PublicInquiryFormPage } from '@pages/form/public-inquiry-form.page';
-import { writeCsvFile } from '@utils/csv';
 
 /**
  * Manual case 1.顧客登録 #2 — registration through a form.
@@ -16,12 +14,14 @@ test.describe('inquiry form registration', () => {
     inquiryFormList,
     inquiryFormDetail,
     customerList,
-    csvWizard,
+    customerRecords,
     dataNamespace,
-  }, testInfo) => {
+  }) => {
     test.slow();
 
     const email = `${dataNamespace}_form@example.com`;
+    // Registered up front, so teardown removes the record even if the assertions below fail.
+    customerRecords.track(email);
 
     await inquiryFormList.goto();
     const formNames = await inquiryFormList.formNames();
@@ -57,28 +57,5 @@ test.describe('inquiry form registration', () => {
         { timeout: 60_000, intervals: [2_000, 3_000, 5_000] },
       )
       .toBeGreaterThan(0);
-
-    // Put the tenant back: remove the record this test created.
-    const csvPath = writeCsvFile(
-      testInfo.outputPath('form-registration-cleanup.csv'),
-      [CUSTOMER_FIELD.mailAddress],
-      [[email]],
-    );
-
-    await csvWizard.goto();
-    await csvWizard.chooseBulkDelete();
-    await csvWizard.uploadFile(csvPath);
-    await csvWizard.deleteSkipHeaderCheckbox.check();
-    await csvWizard.submitDelete();
-
-    await expect
-      .poll(
-        async () => {
-          await customerList.searchFor(email);
-          return customerList.rowByEmail(email).count();
-        },
-        { timeout: 60_000, intervals: [2_000, 3_000, 5_000] },
-      )
-      .toBe(0);
   });
 });

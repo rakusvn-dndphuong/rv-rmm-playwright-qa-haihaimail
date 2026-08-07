@@ -8,6 +8,11 @@ const CUSTOMER_COUNT = 3;
  * Serial by design: the delete case removes exactly the rows the import case created, so the
  * order matters and both need the same namespace. This is the documented exception to the
  * "tests must be independent" rule, not a shortcut.
+ *
+ * These two deliberately do NOT use the `customerRecords` teardown fixture the other specs use.
+ * Bulk delete is the case under test here — having teardown remove the rows first would leave
+ * the second test asserting that nothing happened to nothing. If the import case fails partway,
+ * its rows stay behind under the run's namespace; that is the accepted trade.
  */
 test.describe.serial('customer CSV bulk operations', () => {
   test('bulk import registers every uploaded address', async ({ csvWizard, customerList, dataNamespace }, testInfo) => {

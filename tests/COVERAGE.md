@@ -19,14 +19,22 @@ Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 | (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                         |
 | (helpers)                              | `unit/csv.spec.ts`                           | CSV parsing and escaping, no browser needed                                                    |
 
+### Partly covered — read and confirm, stop before writing
+
+These drive shared group data that manual testers depend on, and this repo has no verified way to
+undo the write. They go as far as they can without leaving a mark:
+
+| Manual case                         | Spec                                   | How far it goes                                                                                                                            |
+| ----------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0.事前準備 #5 Back number           | `group/GroupDeliveryList.flow.spec.ts` | Confirms the back number of 重要機能テストグループ１ is published and its public URL has the expected shape. Does **not** toggle 公開/掲載 |
+| 1.顧客登録 #4/#5 Copy delivery list | `group/GroupDeliveryList.flow.spec.ts` | Picks a source group, reaches the confirmation step, checks the copyable count is shown. Does **not** press コピー                         |
+
 ## Not automated, with the reason
 
 | Manual case                                                                      | Why not                                                                                                                |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 0.事前準備 #5 Back number                                                        | Belongs to グループ配信; the group screens are not mapped yet                                                          |
-| 0.事前準備 #6/#7 Register customers into copy-source group/plan                  | Same — needs the group and step-mail screens                                                                           |
+| 0.事前準備 #6/#7 Register customers into copy-source group/plan                  | Writes into groups the manual suite shares; needs an agreed way to undo it first                                       |
 | 1.顧客登録 #3 Kara mail                                                          | Registration by sending an empty mail. The suite has no way to send mail from a test                                   |
-| 1.顧客登録 #4/#5 Copy delivery list                                              | Depends on groups and step-mail plans                                                                                  |
 | 2. Group mail (154 cases)                                                        | The largest module. Needs the four-step mail wizard plus delivery verification                                         |
 | 4. Step mail, 5. Delivery status, 7. A/B test, 8/10. MA, 11. CV, 12. Follow mail | Not started                                                                                                            |
 | 15. API (36 cases)                                                               | An API token exists, so this is reachable — but every call counts against a hard limit of 240 requests per day per API |
