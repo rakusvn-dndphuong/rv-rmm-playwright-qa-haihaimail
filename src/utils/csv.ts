@@ -73,6 +73,20 @@ export function parseCsv(content: string): string[][] {
 }
 
 export function readCsvFile(filePath: string): string[][] {
-  // The app can emit Shift_JIS, but every export this suite triggers asks for UTF-8 explicitly.
   return parseCsv(readFileSync(filePath, 'utf8'));
+}
+
+/** Encodings the customer export can produce. */
+export type CsvEncoding = 'utf-8' | 'shift_jis';
+
+/**
+ * Reads a CSV the app produced, honouring its encoding.
+ *
+ * The export writes **Shift_JIS by default** — UTF-8 only happens when
+ * 「日本語・英語以外を含む場合（UTF-8で書き出す）」 is ticked on step 1. Read a default export as
+ * UTF-8 and every Japanese header turns to mojibake while the file still parses, so the test
+ * fails on a comparison that looks nothing like an encoding problem.
+ */
+export function readCsvFileAs(filePath: string, encoding: CsvEncoding): string[][] {
+  return parseCsv(new TextDecoder(encoding).decode(readFileSync(filePath)));
 }
