@@ -29,9 +29,15 @@ export class InquiryFormListPage extends BasePage {
     return this.page.getByRole('link', { name, exact: true });
   }
 
-  /** Names of the forms listed, read from the links in the table. */
+  /**
+   * Names of the forms listed, read from the links in the table.
+   *
+   * Trimmed, because the markup wraps each name across several indented lines and the raw text
+   * carries all of it — comparing that against anything else silently never matches.
+   */
   async formNames(): Promise<string[]> {
-    return this.main.locator('table a[href*="action=ViewInquiryForm"]').allTextContents();
+    const names = await this.main.locator('table a[href*="action=ViewInquiryForm"]').allTextContents();
+    return names.map((name) => name.trim());
   }
 
   async openForm(name: string): Promise<void> {

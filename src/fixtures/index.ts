@@ -13,6 +13,7 @@ import { GroupMailListPage } from '@pages/group/group-mail-list.page';
 import { GroupMailWizardPage } from '@pages/group/group-mail-wizard.page';
 import { GroupListPage } from '@pages/group/group-list.page';
 import { LoginPage } from '@pages/login.page';
+import { CsvReportListPage } from '@pages/report/csv-report-list.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
@@ -33,6 +34,7 @@ type PageFixtures = {
   deliveryListCopy: DeliveryListCopyPage;
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
+  csvReportList: CsvReportListPage;
   /**
    * Register every address a test creates. Whatever is registered gets deleted in teardown,
    * which runs even when the test fails.
@@ -110,6 +112,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   groupMailList: async ({ page }, use) => {
     await use(new GroupMailListPage(page));
+  },
+
+  csvReportList: async ({ page }, use) => {
+    await use(new CsvReportListPage(page));
   },
 
   customerRecords: async ({ csvWizard }, use, testInfo) => {

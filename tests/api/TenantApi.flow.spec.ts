@@ -145,40 +145,58 @@ test.describe('tenant API v1', () => {
     expect(body.errors.description?.map((item) => item.name)).toContain('measuretype');
   });
 
-  test('an answer query without formid names the parameter it wants', async ({ rmmApi }) => {
+  test('an answer query without formid finds nothing instead of complaining', async ({ rmmApi }) => {
+    // Worth pinning because it contradicts its neighbour: measuredatalist/get rejects a missing
+    // measuretype and names it, while this endpoint does not treat formid as required at all and
+    // answers "no matching data". Two endpoints of the same API, two different contracts.
     const body = await rmmApi.callForError(API_ENDPOINT.inquiryFormAnswerList, {
       search: { fromdate: '2023-10-16', todate: '2023-10-18' }, // [Sheet:重要機能テスト第7版 row523]
     });
 
     expect(body.status).toBe('error');
-    expect(body.errors.code).toBe(API_ERROR.invalidParameter);
-    expect(body.errors.description?.map((item) => item.name)).toContain('formid');
+    expect(body.errors.code).toBe(API_ERROR.noMatchingData);
   });
 
-  test('CSV import registers a customer and reports success as JSON', async ({
+  test('CSV import queues a registration and the report screen confirms it', async ({
     rmmApi,
+    customerList,
+    csvReportList,
     customerRecords,
     dataNamespace,
   }) => {
     const email = `${dataNamespace}_api@example.com`;
     customerRecords.track(email);
 
-    // Unlike the UI wizard there is no column-mapping step, so the header has to carry the field
-    // name itself. Confirmed by the query below rather than assumed: a header the importer does
-    // not recognise produces a success response with nothing registered.
+    // No column-mapping step on this path, so the header carries the field name itself.
     const response = await rmmApi.importCustomerCsv(
       { ...CSV_IMPORT_SETTING.registerWithoutOverwrite, login_id: env.username }, // [Sheet:重要機能テスト第7版 row470]
       { name: 'api-import.csv', content: `${CUSTOMER_FIELD.mailAddress}\r\n${email}\r\n` },
     );
 
-    // The one endpoint whose success is JSON rather than CSV.
+    // The one endpoint whose success is JSON rather than CSV — and success here means the file was
+    // accepted, nothing more. A queue does the registering, so asking for the record immediately
+    // afterwards finds nothing and says so with an error body.
     const body = (await response.json()) as { status: string; code: number };
     expect(body.status).toBe('success'); // [Sheet:重要機能テスト第7版 row470 expected]
     expect(body.code).toBe(200);
 
-    const registered = await rmmApi.callForCsv(API_ENDPOINT.customerViewUrl, {
-      search: { mailaddr: [email] },
-    });
-    expect(registered.slice(1)).toHaveLength(1);
+    await expect
+      .poll(
+        async () => {
+          await customerList.searchFor(email);
+          return customerList.rowByEmail(email).count();
+        },
+        { timeout: 60_000, intervals: [1_000, 2_000, 5_000] },
+      )
+      .toBe(1);
+
+    // 一括登録・削除の処理結果, the screen the manual suite checks at module 13 step 472. API imports
+    // are labelled 【API連携】 there; the wizard's are not.
+    await csvReportList.goto();
+    const latest = await csvReportList.latestResult();
+    expect(latest.status).toBe('完了'); // [Screenshot: action=CsvReportList 2026-08-10]
+    expect(latest.content).toContain('【API連携】'); // [Screenshot: action=CsvReportList 2026-08-10]
+    expect(latest.success).toBe(1);
+    expect(latest.failure).toBe(0);
   });
 });

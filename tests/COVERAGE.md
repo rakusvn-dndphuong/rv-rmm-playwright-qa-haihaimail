@@ -17,6 +17,7 @@ Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 | 1.顧客登録 #1 CSV一括登録              | `customer/CustomerCsv.flow.spec.ts`          | Single column mapped to メールアドレス                                                                 |
 | 1.顧客登録 #2 Form registration        | `form/InquiryFormRegistration.flow.spec.ts`  | Full path: public form on port 8002 → customer record → cleanup                                        |
 | 15. 連携API                            | `api/TenantApi.flow.spec.ts`                 | All seven endpoints. See the note below on what "covered" means for `measuredatalist/get`              |
+| 13. CSV一括処理API + its result screen | `api/TenantApi.flow.spec.ts`                 | `custcsv/import` through to 一括登録・削除の処理結果 showing 【API連携】 完了 成功1 失敗0              |
 | 2. Group mail — wizard to 一時保存     | `group/GroupMailDraft.flow.spec.ts`          | Format dialog, STEP1 fields, draft saved and deleted in teardown. Sending stays manual                 |
 | (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                                 |
 | (module structure)                     | `smoke/ModuleStructure.smoke.spec.ts`        | Columns and tabs of ステップメール, 日程調整, ポップアップ, スポット配信, クーポン, レポート, 配信履歴 |
@@ -40,8 +41,20 @@ undo the write. They go as far as they can without leaving a mark:
 | 1.顧客登録 #3 Kara mail                                                          | Registration by sending an empty mail. The suite has no way to send mail from a test                                                                                                                                    |
 | 2. Group mail — everything after 一時保存                                        | STEP2-4, 配信予約, メモリー配信, 配信禁止時間帯 and the post-send checks. Sending delivers to inboxes the team reads by hand, so this needs a dedicated test group with disposable addresses before it can be automated |
 | 4. Step mail, 5. Delivery status, 7. A/B test, 8/10. MA, 11. CV, 12. Follow mail | List structure is checked; the flows are not started. `docs/next-modules-plan.md` says which of these are blocked on a delivered mail and which are not                                                                 |
-| 15. API — the data path of `measuredatalist/get` and `inquiryformanswerlist/get` | Both need rows that only a delivered, opened mail produces. The specs pin the parameter contract instead: omit `measuretype` or `formid` and the API names the missing parameter back at you in `errors.description`    |
-| 17/18/19. Inquiry form responses, popup, appointment form                        | Only the form-registration path is covered so far                                                                                                                                                                       |
+| 15. API — the data path of `measuredatalist/get` and `inquiryformanswerlist/get` | Both need rows that only a delivered, opened mail produces. The specs pin each endpoint's parameter handling instead, which is not the same on both — see the note below                                                |
+| 17/18/19. Inquiry form responses, popup, appointment form                        | Only the form-registration path is covered so far. `docs/next-modules-plan.md` has the step-by-step read of 17 and 18                                                                                                   |
+
+### Two endpoints, two contracts
+
+Measured on 2026-08-10, and the reason the two specs above do not look alike:
+
+- `measuredatalist/get` without `measuretype` → error **100**, and `errors.description` names the
+  missing parameter. The endpoint validates.
+- `inquiryformanswerlist/get` without `formid` → error **200**, 対象データが存在しません。 It does
+  not treat `formid` as required at all; it just finds nothing.
+
+Anyone writing a client against this API on the assumption that a missing required parameter is
+always reported as one will get it wrong on the second endpoint.
 
 ### `measuretype`, for whoever automates the measurement data path
 
