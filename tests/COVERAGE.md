@@ -7,18 +7,20 @@ Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 
 ## Automated
 
-| Manual case                            | Spec                                         | Notes                                                                                          |
-| -------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 0.事前準備 #1 Login                    | `setup/auth.setup.ts`, `smoke/login.spec.ts` | One login per suite, shared as storage state                                                   |
-| 0.事前準備 #2 Export customer record   | `customer/CustomerCsvExport.flow.spec.ts`    | Direct download, not a queued job. Covers Shift_JIS default and the UTF-8 option               |
-| 0.事前準備 #3 Clear customer record    | `customer/CustomerCsv.flow.spec.ts`          | Bulk delete, scoped to rows the run created                                                    |
-| 0.事前準備 #4 配信リスト確定タイミング | `setting/BasicSetting.flow.spec.ts`          | Switches the setting and restores it                                                           |
-| 0.事前準備 #8 API setting              | `setting/BasicSetting.flow.spec.ts`          | Read-only: token exists, API IP restriction is しない. Regeneration deliberately not automated |
-| 1.顧客登録 #1 CSV一括登録              | `customer/CustomerCsv.flow.spec.ts`          | Single column mapped to メールアドレス                                                         |
-| 1.顧客登録 #2 Form registration        | `form/InquiryFormRegistration.flow.spec.ts`  | Full path: public form on port 8002 → customer record → cleanup                                |
-| 15. 連携API (partial)                  | `api/TenantApi.flow.spec.ts`                 | `custpropertylist/get` and `groupsteplist/get`, plus missing-token and wrong-method rejections |
-| (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                         |
-| (helpers)                              | `unit/csv.spec.ts`                           | CSV parsing and escaping, no browser needed                                                    |
+| Manual case                            | Spec                                         | Notes                                                                                                  |
+| -------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 0.事前準備 #1 Login                    | `setup/auth.setup.ts`, `smoke/login.spec.ts` | One login per suite, shared as storage state                                                           |
+| 0.事前準備 #2 Export customer record   | `customer/CustomerCsvExport.flow.spec.ts`    | Direct download, not a queued job. Covers Shift_JIS default and the UTF-8 option                       |
+| 0.事前準備 #3 Clear customer record    | `customer/CustomerCsv.flow.spec.ts`          | Bulk delete, scoped to rows the run created                                                            |
+| 0.事前準備 #4 配信リスト確定タイミング | `setting/BasicSetting.flow.spec.ts`          | Switches the setting and restores it                                                                   |
+| 0.事前準備 #8 API setting              | `setting/BasicSetting.flow.spec.ts`          | Read-only: token exists, API IP restriction is しない. Regeneration deliberately not automated         |
+| 1.顧客登録 #1 CSV一括登録              | `customer/CustomerCsv.flow.spec.ts`          | Single column mapped to メールアドレス                                                                 |
+| 1.顧客登録 #2 Form registration        | `form/InquiryFormRegistration.flow.spec.ts`  | Full path: public form on port 8002 → customer record → cleanup                                        |
+| 15. 連携API (partial)                  | `api/TenantApi.flow.spec.ts`                 | `custpropertylist/get` and `groupsteplist/get`, plus missing-token and wrong-method rejections         |
+| 2. Group mail — wizard to 一時保存     | `group/GroupMailDraft.flow.spec.ts`          | Format dialog, STEP1 fields, draft saved and deleted in teardown. Sending stays manual                 |
+| (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                                 |
+| (module structure)                     | `smoke/ModuleStructure.smoke.spec.ts`        | Columns and tabs of ステップメール, 日程調整, ポップアップ, スポット配信, クーポン, レポート, 配信履歴 |
+| (helpers)                              | `unit/csv.spec.ts`                           | CSV parsing and escaping, no browser needed                                                            |
 
 ### Partly covered — read and confirm, stop before writing
 
@@ -32,14 +34,14 @@ undo the write. They go as far as they can without leaving a mark:
 
 ## Not automated, with the reason
 
-| Manual case                                                                      | Why not                                                                                                                                                                                                          |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.事前準備 #6/#7 Register customers into copy-source group/plan                  | Writes into groups the manual suite shares; needs an agreed way to undo it first                                                                                                                                 |
-| 1.顧客登録 #3 Kara mail                                                          | Registration by sending an empty mail. The suite has no way to send mail from a test                                                                                                                             |
-| 2. Group mail (154 cases)                                                        | The largest module. Needs the four-step mail wizard plus delivery verification                                                                                                                                   |
-| 4. Step mail, 5. Delivery status, 7. A/B test, 8/10. MA, 11. CV, 12. Follow mail | Not started                                                                                                                                                                                                      |
-| 15. API — remaining endpoints                                                    | `custurl/get`, `measuredatalist/get`, `inquiryformlist/get`, `inquiryformanswerlist/get`, `custcsv/import`. Reachable, but each call spends part of the 240-per-day budget, so they wait until there is a reason |
-| 17/18/19. Inquiry form responses, popup, appointment form                        | Only the form-registration path is covered so far                                                                                                                                                                |
+| Manual case                                                                      | Why not                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.事前準備 #6/#7 Register customers into copy-source group/plan                  | Writes into groups the manual suite shares; needs an agreed way to undo it first                                                                                                                                        |
+| 1.顧客登録 #3 Kara mail                                                          | Registration by sending an empty mail. The suite has no way to send mail from a test                                                                                                                                    |
+| 2. Group mail — everything after 一時保存                                        | STEP2-4, 配信予約, メモリー配信, 配信禁止時間帯 and the post-send checks. Sending delivers to inboxes the team reads by hand, so this needs a dedicated test group with disposable addresses before it can be automated |
+| 4. Step mail, 5. Delivery status, 7. A/B test, 8/10. MA, 11. CV, 12. Follow mail | List structure is checked; the flows are not started                                                                                                                                                                    |
+| 15. API — remaining endpoints                                                    | `custurl/get`, `measuredatalist/get`, `inquiryformlist/get`, `inquiryformanswerlist/get`, `custcsv/import`. Reachable, but each call spends part of the 240-per-day budget, so they wait until there is a reason        |
+| 17/18/19. Inquiry form responses, popup, appointment form                        | Only the form-registration path is covered so far                                                                                                                                                                       |
 
 ## Things the manual suite says that the app does not do
 
