@@ -9,19 +9,19 @@ import { parseCsv } from '@utils/csv';
  * Named after what the manual suite calls them so the mapping stays obvious.
  */
 export const API_ENDPOINT = {
-  /** API lấy danh sách customer DB item */
+  /** Customer database field list. */
   customerPropertyList: 'custpropertylist/get',
-  /** API lấy danh sách Group name・Step mail plan name */
+  /** Delivery group and step-mail plan names. */
   groupAndStepMailList: 'groupsteplist/get',
-  /** API tạo URL view customer */
+  /** Builds a customer view URL. */
   customerViewUrl: 'custurl/get',
-  /** API lấy kết quả đo lường hiệu quả */
+  /** Effectiveness measurement results for a given date or time. */
   measurementData: 'measuredatalist/get',
-  /** API lấy danh sách Inquiry Form */
+  /** Inquiry form list. */
   inquiryFormList: 'inquiryformlist/get',
-  /** API lấy danh sách answer của form */
+  /** Answers submitted to a form. */
   inquiryFormAnswerList: 'inquiryformanswerlist/get',
-  /** CSV一括登録・削除API */
+  /** CSV一括登録・削除API — bulk customer register and delete. */
   customerCsvImport: 'custcsv/import',
 } as const;
 

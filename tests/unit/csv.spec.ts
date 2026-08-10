@@ -13,7 +13,7 @@ test.describe('parseCsv', () => {
 
   test('keeps commas that live inside quotes', () => {
     // Address fields do this, and a naive split(',') corrupts them without any error.
-    // Sample address copied from the manual suite's mail-address sheet [Sheet:1bQx7Cb_…, tab "Ý nghĩa của các mail address"].
+    // Sample address copied from the mail-address tab of the manual suite [Sheet:1bQx7Cb_…, gid=973075869].
     expect(parseCsv('email,address\r\nx@example.com,"大阪府大阪市北区鶴野町1-9, 1階"\r\n')).toEqual([
       ['email', 'address'],
       ['x@example.com', '大阪府大阪市北区鶴野町1-9, 1階'],

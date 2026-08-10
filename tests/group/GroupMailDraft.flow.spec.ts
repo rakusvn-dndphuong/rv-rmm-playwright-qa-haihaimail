@@ -5,7 +5,7 @@ import { MAIL_FORMAT } from '@pages/group/group-mail-wizard.page';
 const GID = DELIVERY_GROUP.importantFunctionTest1.gid;
 
 /**
- * Module 2. Gửi mail (Group Mail) — the wizard up to and including 一時保存.
+ * Manual module 2 (group mail delivery) — the wizard up to and including 一時保存.
  *
  * Sending is out of scope on purpose. The delivery list of this group points at real inboxes the
  * team also reads by hand, and a suite that sends on every run turns into a spam source. What the
