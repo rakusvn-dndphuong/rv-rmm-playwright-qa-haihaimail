@@ -55,6 +55,12 @@ test.describe('popup lifecycle', () => {
     await expect(popupDetail.publishSwitch).toBeVisible();
 
     await popupList.deletePopup(popupId);
-    expect(await popupList.names()).not.toContain(popupName);
+
+    // Two assertions rather than one. `not.toContain` on its own is satisfied by an empty list,
+    // which is what a page read a moment too early returns — so the surviving popups have to be
+    // named as well, or the deletion check passes without having checked anything.
+    const remaining = await popupList.names();
+    expect(remaining).not.toContain(popupName);
+    expect(remaining.length).toBeGreaterThan(0);
   });
 });
