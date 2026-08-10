@@ -9,11 +9,14 @@ import { InquiryFormDetailPage } from '@pages/form/inquiry-form-detail.page';
 import { InquiryFormListPage } from '@pages/form/inquiry-form-list.page';
 import { BackNumberSettingPage } from '@pages/group/back-number-setting.page';
 import { DeliveryListCopyPage } from '@pages/group/delivery-list-copy.page';
+import { GroupMailListPage } from '@pages/group/group-mail-list.page';
+import { GroupMailWizardPage } from '@pages/group/group-mail-wizard.page';
 import { GroupListPage } from '@pages/group/group-list.page';
 import { LoginPage } from '@pages/login.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
+import { type DraftTracker, createDraftTracker, deleteTrackedDrafts } from './group-mail-drafts';
 import type { TestOptions } from './options';
 
 type PageFixtures = {
@@ -28,11 +31,15 @@ type PageFixtures = {
   groupList: GroupListPage;
   backNumberSetting: BackNumberSettingPage;
   deliveryListCopy: DeliveryListCopyPage;
+  groupMailWizard: GroupMailWizardPage;
+  groupMailList: GroupMailListPage;
   /**
    * Register every address a test creates. Whatever is registered gets deleted in teardown,
    * which runs even when the test fails.
    */
   customerRecords: CustomerRecordTracker;
+  /** Register drafts a test creates; teardown deletes them even when the test fails. */
+  groupMailDrafts: DraftTracker;
   /**
    * API client authenticated with the tenant's existing token.
    *
@@ -97,10 +104,24 @@ export const test = base.extend<TestOptions & PageFixtures>({
     await use(new DeliveryListCopyPage(page));
   },
 
+  groupMailWizard: async ({ page }, use) => {
+    await use(new GroupMailWizardPage(page));
+  },
+
+  groupMailList: async ({ page }, use) => {
+    await use(new GroupMailListPage(page));
+  },
+
   customerRecords: async ({ csvWizard }, use, testInfo) => {
     const { tracker, tracked } = createTracker();
     await use(tracker);
     await deleteTrackedRecords(csvWizard, tracked, testInfo);
+  },
+
+  groupMailDrafts: async ({ groupMailList }, use) => {
+    const { tracker, tracked } = createDraftTracker();
+    await use(tracker);
+    await deleteTrackedDrafts(groupMailList, tracked);
   },
 
   rmmApi: async ({ playwright, basicSetting }, use) => {
