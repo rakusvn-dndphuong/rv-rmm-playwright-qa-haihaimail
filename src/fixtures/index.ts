@@ -15,12 +15,16 @@ import { GroupMailListPage } from '@pages/group/group-mail-list.page';
 import { GroupMailWizardPage } from '@pages/group/group-mail-wizard.page';
 import { GroupListPage } from '@pages/group/group-list.page';
 import { LoginPage } from '@pages/login.page';
+import { PopupDetailPage } from '@pages/popup/popup-detail.page';
+import { PopupEditPage } from '@pages/popup/popup-edit.page';
+import { PopupListPage } from '@pages/popup/popup-list.page';
 import { CsvReportListPage } from '@pages/report/csv-report-list.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
 import { type DraftTracker, createDraftTracker, deleteTrackedDrafts } from './group-mail-drafts';
 import { type InquiryFormTracker, createFormTracker, deleteTrackedForms } from './inquiry-forms';
+import { type PopupTracker, createPopupTracker, deleteTrackedPopups } from './popups';
 import type { TestOptions } from './options';
 
 type PageFixtures = {
@@ -42,6 +46,11 @@ type PageFixtures = {
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
   csvReportList: CsvReportListPage;
+  popupList: PopupListPage;
+  popupEdit: PopupEditPage;
+  popupDetail: PopupDetailPage;
+  /** Register popups a test creates; teardown deletes them, images and all. */
+  popups: PopupTracker;
   /**
    * Register every address a test creates. Whatever is registered gets deleted in teardown,
    * which runs even when the test fails.
@@ -137,6 +146,24 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   csvReportList: async ({ page }, use) => {
     await use(new CsvReportListPage(page));
+  },
+
+  popupList: async ({ page }, use) => {
+    await use(new PopupListPage(page));
+  },
+
+  popupEdit: async ({ page }, use) => {
+    await use(new PopupEditPage(page));
+  },
+
+  popupDetail: async ({ page }, use) => {
+    await use(new PopupDetailPage(page));
+  },
+
+  popups: async ({ popupList }, use) => {
+    const { tracker, tracked } = createPopupTracker();
+    await use(tracker);
+    await deleteTrackedPopups(popupList, tracked);
   },
 
   customerRecords: async ({ csvWizard }, use, testInfo) => {

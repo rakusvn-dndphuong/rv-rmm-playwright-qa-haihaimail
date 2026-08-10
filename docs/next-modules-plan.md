@@ -18,9 +18,12 @@ a handset.
 
 ---
 
+**Status.** 17 and the administration half of 18 are done — see `tests/COVERAGE.md`. What follows is
+the read that led there, kept because the unfinished parts still need it.
+
 ## Ready to automate now
 
-### 17. Inquiry form — answer registration and the counters (rows 550-597)
+### 17. Inquiry form — answer registration and the counters (rows 550-597) — DONE
 
 The best next target. `form/InquiryFormRegistration.flow.spec.ts` already walks the public form and
 creates a customer record from it, so roughly half the plumbing exists. What is missing:
@@ -45,7 +48,17 @@ form is already ours to mutate.
 
 Cleanup: delete the form the spec created. Nothing else is shared.
 
-### 18. Popup (rows 598-670)
+### 18. Popup (rows 598-670) — administration done, display half open
+
+**What is still missing, and how to get it.** A popup renders only on a page carrying the tenant's
+共通タグ, copied from 各種設定 > タグ設定 > 共通タグ. The manual tester pastes that snippet into a
+`common.html` they keep by hand; nothing equivalent exists here, so steps 12-21 are unreachable —
+and those are the steps that drive リアクション数 and 反応率.
+
+The way in, when someone wants it: read the tag off the settings screen, then serve a page
+containing it from a path on the tenant's own origin using `page.route()` — same origin sidesteps
+every cross-origin question the tag script might raise, and the popup's 表示するWebページのURL rule
+can be set to match whatever path is chosen. Unverified; nobody has tried it yet.
 
 Automatable end to end apart from the icon controls. Two popups get created — one linked to an
 inquiry form, one linked to an uploaded image — then published, exercised on `common.html`, edited,
@@ -107,7 +120,7 @@ the measurement itself needs a hosted page and four browsers, and the sheet says
 
 ## Suggested order
 
-1. **17** — most value, least risk, half the plumbing exists.
-2. **18** — self-contained, and it stops the popup pile-up the manual run causes.
+1. ~~**17**~~ — done.
+2. ~~**18**, administration half~~ — done. Its display half needs the host page described above.
 3. **5** — real regression value, needs the restore discipline to be right first.
 4. Raise the mailbox question. Everything else waits on the answer.
