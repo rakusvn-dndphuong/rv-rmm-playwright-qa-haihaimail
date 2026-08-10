@@ -50,15 +50,14 @@ Cleanup: delete the form the spec created. Nothing else is shared.
 
 ### 18. Popup (rows 598-670) — administration done, display half open
 
-**What is still missing, and how to get it.** A popup renders only on a page carrying the tenant's
-共通タグ, copied from 各種設定 > タグ設定 > 共通タグ. The manual tester pastes that snippet into a
-`common.html` they keep by hand; nothing equivalent exists here, so steps 12-21 are unreachable —
-and those are the steps that drive リアクション数 and 反応率.
+**The display half is done too, and the route that worked was not the one sketched here.** The
+first idea was `page.route()` fulfilling a page on the tenant's own origin. That fails: a fulfilled
+route has no address space as far as Chrome is concerned, so importing the popup client from the
+tenant's port 8002 is refused with 「Permission was denied for this request to access the `local`
+address space」 — Private Network Access, not CORS, and nothing the app is doing wrong. Serving the
+same HTML from a real 127.0.0.1 server works, and `src/utils/local-page-host.ts` is that server.
 
-The way in, when someone wants it: read the tag off the settings screen, then serve a page
-containing it from a path on the tenant's own origin using `page.route()` — same origin sidesteps
-every cross-origin question the tag script might raise, and the popup's 表示するWebページのURL rule
-can be set to match whatever path is chosen. Unverified; nobody has tried it yet.
+What is left of module 18 is steps 15-21, the minimise/maximise/close icons.
 
 Automatable end to end apart from the icon controls. Two popups get created — one linked to an
 inquiry form, one linked to an uploaded image — then published, exercised on `common.html`, edited,

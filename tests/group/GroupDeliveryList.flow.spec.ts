@@ -42,15 +42,40 @@ test.describe('group delivery list', () => {
     expect(options).not.toContain(destination.name);
   });
 
-  test('selecting a source group reaches the confirmation step', async ({ deliveryListCopy }) => {
-    await deliveryListCopy.goto(DELIVERY_GROUP.deliveryListCopySource.gid);
+  test('a copy brings the source records into the destination', async ({
+    groupEdit,
+    groupList,
+    deliveryListCopy,
+    deliveryGroups,
+    dataNamespace,
+  }) => {
+    test.slow();
 
+    // Copying into a group of our own is what makes this reversible. The copy only adds
+    // membership; the customer records themselves are the manual suite's and are not touched, and
+    // deleting the destination group takes the membership with it.
+    const destination = `${dataNamespace}_copy`;
+    await groupEdit.gotoCreate();
+    await groupEdit.create(destination);
+
+    await groupList.goto();
+    const gid = await groupList.groupId(destination);
+    deliveryGroups.track(gid);
+
+    expect(await groupList.recordCounts(destination)).toMatchObject({ total: 0 });
+
+    await deliveryListCopy.goto(gid);
     await deliveryListCopy.chooseSourceGroup(DELIVERY_GROUP.importantFunctionTest1.name);
     await deliveryListCopy.goToConfirmation();
 
     await expect(deliveryListCopy.copyableCount).toBeVisible();
-    // Stops here on purpose: applying the copy would add records to a group the manual suite
-    // relies on, and this repo has no verified way to take them back out again.
-    await expect(deliveryListCopy.copyButton).toBeVisible();
+    const copyable = await deliveryListCopy.copyableRecordCount();
+    expect(copyable).toBeGreaterThan(0);
+
+    await deliveryListCopy.applyCopy();
+
+    expect(await groupList.recordCounts(destination)).toMatchObject({ total: copyable });
+    // The source is a read: its own counts are untouched by having been copied from.
+    expect((await groupList.recordCounts(DELIVERY_GROUP.importantFunctionTest1.name)).total).toBeGreaterThan(0);
   });
 });

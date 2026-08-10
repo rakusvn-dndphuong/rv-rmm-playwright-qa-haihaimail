@@ -34,8 +34,19 @@ export class DeliveryListCopyPage extends BasePage {
     this.copyButton = page.getByRole('button', { name: 'コピー' });
   }
 
-  async goto(gid: number): Promise<void> {
+  async goto(gid: number | string): Promise<void> {
     await this.gotoAction('Copy2Group', { gid });
+  }
+
+  /** How many records step 2 says it can bring over. */
+  async copyableRecordCount(): Promise<number> {
+    const text = await this.copyableCount.innerText();
+    return Number(text.match(/(\d+)件/)?.[1] ?? NaN);
+  }
+
+  /** Applies the copy. Records already in the destination are skipped rather than duplicated. */
+  async applyCopy(): Promise<void> {
+    await this.clickThroughDialogs(this.copyButton);
   }
 
   /** Group names offered as a copy source. The destination group is never among them. */

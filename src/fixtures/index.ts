@@ -22,6 +22,7 @@ import { PopupEditPage } from '@pages/popup/popup-edit.page';
 import { PopupListPage } from '@pages/popup/popup-list.page';
 import { CsvReportListPage } from '@pages/report/csv-report-list.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
+import { SettingTagPage } from '@pages/setting/setting-tag.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
 import { type DeliveryGroupTracker, createGroupTracker, deleteTrackedGroups } from './delivery-groups';
@@ -53,6 +54,7 @@ type PageFixtures = {
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
   csvReportList: CsvReportListPage;
+  settingTag: SettingTagPage;
   popupList: PopupListPage;
   popupEdit: PopupEditPage;
   popupDetail: PopupDetailPage;
@@ -169,6 +171,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
     await use(new CsvReportListPage(page));
   },
 
+  settingTag: async ({ page }, use) => {
+    await use(new SettingTagPage(page));
+  },
+
   popupList: async ({ page }, use) => {
     await use(new PopupListPage(page));
   },
@@ -181,10 +187,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
     await use(new PopupDetailPage(page));
   },
 
-  popups: async ({ popupList }, use) => {
+  popups: async ({ popupList, popupDetail }, use) => {
     const { tracker, tracked } = createPopupTracker();
     await use(tracker);
-    await deleteTrackedPopups(popupList, tracked);
+    await deleteTrackedPopups(popupList, popupDetail, tracked);
   },
 
   customerRecords: async ({ csvWizard }, use, testInfo) => {

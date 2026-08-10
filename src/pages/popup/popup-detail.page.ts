@@ -28,4 +28,15 @@ export class PopupDetailPage extends BasePage {
   async status(): Promise<string> {
     return (await this.statusBadge.innerText()).trim();
   }
+
+  /**
+   * Flips 公開/非公開. Unlike the inquiry form, the popup switch asks nothing either way.
+   *
+   * A popup has to be published before it will appear on a page carrying the 共通タグ, and has to
+   * be back to 非公開 before it can be deleted.
+   */
+  async togglePublished(): Promise<void> {
+    await this.publishSwitch.click();
+    await this.page.waitForLoadState('domcontentloaded');
+  }
 }

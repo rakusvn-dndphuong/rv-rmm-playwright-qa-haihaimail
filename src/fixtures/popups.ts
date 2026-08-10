@@ -1,3 +1,4 @@
+import type { PopupDetailPage } from '@pages/popup/popup-detail.page';
 import type { PopupListPage } from '@pages/popup/popup-list.page';
 
 /**
@@ -28,11 +29,19 @@ export function createPopupTracker(): { tracker: PopupTracker; tracked: string[]
  * A spec that removes its own popup as part of what it asserts leaves nothing for this to do, so
  * a popup already gone is the good case, not an error.
  */
-export async function deleteTrackedPopups(list: PopupListPage, tracked: string[]): Promise<void> {
+export async function deleteTrackedPopups(
+  list: PopupListPage,
+  detail: PopupDetailPage,
+  tracked: string[],
+): Promise<void> {
   for (const popupId of tracked) {
     try {
       if (!(await list.exists(popupId))) {
         continue;
+      }
+      await detail.goto(popupId);
+      if ((await detail.status()) === '公開') {
+        await detail.togglePublished();
       }
       await list.deletePopup(popupId);
     } catch (error) {

@@ -7,7 +7,14 @@ import { BasePage } from '@pages/base.page';
  *
  * Two of them share `value="0"` and differ only by id, so the id is the only reliable handle.
  */
+/**
+ * The four formats the dialog offers, by radio id.
+ *
+ * Ids rather than labels because the options are picture cards: every `<label>` in the dialog has
+ * empty text, so there is nothing to match on but the id.
+ */
 export const MAIL_FORMAT = {
+  aiHtml: 'use_ai_html',
   htmlResponsiveEditor: 'use_html_editor2',
   htmlSource: 'use_html_editor0',
   text: 'use_html_editor0_text',
