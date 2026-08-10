@@ -1,5 +1,5 @@
 import { GLOBAL_NAV, type GlobalNavKey } from '@components/global-nav';
-import { TENANT_BASE_URL, actionUrl } from '@config/env';
+import { actionUrl, urls } from '@config/env';
 import { expect, test } from '@fixtures/index';
 import { LoginPage } from '@pages/login.page';
 
@@ -32,7 +32,7 @@ test.describe('authentication', () => {
     await expect(loginPage.loginIdInput).toBeVisible();
     await expect(loginPage.passwordInput).toBeVisible();
     await expect(loginPage.submitButton).toBeVisible();
-    await expect(page).toHaveURL(new URL('index.php', TENANT_BASE_URL).toString());
+    await expect(page).toHaveURL(new URL('index.php', urls.tenant).toString());
 
     await context.close();
   });

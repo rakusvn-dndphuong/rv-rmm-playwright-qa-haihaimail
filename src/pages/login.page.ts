@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { TENANT_BASE_URL } from '@config/env';
+import { urls } from '@config/env';
 
 /**
  * Tenant login screen (`template/ja_JP/Login_haihai.tpl`).
@@ -28,7 +28,7 @@ export class LoginPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto(new URL('index.php', TENANT_BASE_URL).toString());
+    await this.page.goto(new URL('index.php', urls.tenant).toString());
   }
 
   /**

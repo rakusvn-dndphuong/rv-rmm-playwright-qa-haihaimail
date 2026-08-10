@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { STORAGE_STATE, TENANT_BASE_URL } from './src/config/env';
+import { STORAGE_STATE } from './src/config/env';
 import type { TestOptions } from './src/fixtures/options';
 
 // Computed once in the main process and passed down through `use`, so every worker in a run
@@ -22,7 +22,6 @@ export default defineConfig<TestOptions>({
 
   use: {
     runId,
-    baseURL: TENANT_BASE_URL,
 
     // The test host serves a self-signed certificate. Without this flag every navigation dies
     // with ERR_CERT_AUTHORITY_INVALID. The e2e_core suite in haihai-dev sets it too.

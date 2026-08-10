@@ -1,14 +1,17 @@
-import { API_ENDPOINT, API_ERROR } from '@api/rmm-api-client';
+import { API_ENDPOINT, API_ERROR, CSV_IMPORT_SETTING, GROUP_STEP_LIST } from '@api/rmm-api-client';
 import { CUSTOMER_FIELD } from '@data/factories/customer.factory';
-import { API_BASE_URL } from '@config/env';
+import { env, urls } from '@config/env';
 import { expect, test } from '@fixtures/index';
 import { DELIVERY_GROUP } from '@pages/group/group-list.page';
 
 /**
  * Manual case 15. 連携API — currently exercised by hand through POSTMAN.
  *
- * Kept deliberately small. The tenant caps API traffic at 240 requests per day per API, so this
- * spec spends five and no more. Do not grow it into a data-seeding mechanism.
+ * Kept deliberately small. The tenant caps API traffic at 240 requests per day per API, so a full
+ * pass of this file spends roughly fifteen. Do not grow it into a data-seeding mechanism.
+ *
+ * Every request body here is copied from the POSTMAN bodies in the manual sheet rather than
+ * inferred, because the API has no documentation this repo can reach.
  */
 test.describe('tenant API v1', () => {
   test('customer property list returns the tenant database fields', async ({ rmmApi }) => {
@@ -34,7 +37,7 @@ test.describe('tenant API v1', () => {
   test('a call without the token is rejected', async ({ playwright }) => {
     const anonymous = await playwright.request.newContext({ ignoreHTTPSErrors: true });
     try {
-      const response = await anonymous.post(new URL(API_ENDPOINT.customerPropertyList, API_BASE_URL).toString(), {
+      const response = await anonymous.post(new URL(API_ENDPOINT.customerPropertyList, urls.api).toString(), {
         headers: { 'Content-Type': 'application/json' },
         data: {},
       });
@@ -58,5 +61,124 @@ test.describe('tenant API v1', () => {
     const body = (await response.json()) as { status: string; errors: { code: number } };
     expect(body.status).toBe('error');
     expect(body.errors.code).toBe(API_ERROR.malformedRequest);
+  });
+
+  test('the group/step filter actually partitions the list', async ({ rmmApi }) => {
+    // Two calls rather than one: the point is that `list` narrows the result, which a single
+    // response cannot show. Group and step names are asserted against the UI's known groups
+    // instead of against the 種別 literal, which nothing here has seen.
+    const groups = await rmmApi.callForCsv(API_ENDPOINT.groupAndStepMailList, {
+      search: { list: GROUP_STEP_LIST.group }, // [Sheet:重要機能テスト第7版 row491]
+    });
+    const steps = await rmmApi.callForCsv(API_ENDPOINT.groupAndStepMailList, {
+      search: { list: GROUP_STEP_LIST.step }, // [Sheet:重要機能テスト第7版 row493]
+    });
+
+    const kindsOf = (rows: string[][]) => new Set(rows.slice(1).map((row) => row[0]));
+    const namesOf = (rows: string[][]) => rows.slice(1).map((row) => row[2]);
+
+    expect(kindsOf(groups).size).toBe(1);
+    expect(kindsOf(steps).size).toBe(1);
+    expect([...kindsOf(groups)]).not.toEqual([...kindsOf(steps)]);
+
+    expect(namesOf(groups)).toContain(DELIVERY_GROUP.importantFunctionTest1.name);
+    expect(namesOf(steps)).not.toContain(DELIVERY_GROUP.importantFunctionTest1.name);
+  });
+
+  test('customer view URLs are built for every customer and for one', async ({ rmmApi }) => {
+    // An empty string in the array means "all", which is easy to misread as "none".
+    const all = await rmmApi.callForCsv(API_ENDPOINT.customerViewUrl, {
+      search: { mailaddr: [''] }, // [Sheet:重要機能テスト第7版 row496]
+    });
+
+    expect(all[0]).toEqual(['顧客ID', 'メールアドレス', 'URL']); // [Sheet:重要機能テスト第7版 row496 expected]
+    expect(all.length).toBeGreaterThan(1);
+
+    const customerId = all[1]?.[0] ?? '';
+    const address = all[1]?.[1] ?? '';
+    const viewUrl = all[1]?.[2] ?? '';
+    expect(address).not.toBe('');
+    expect(viewUrl).not.toBe('');
+    expect(new URL(viewUrl).hostname).toBe(env.hostname);
+
+    const one = await rmmApi.callForCsv(API_ENDPOINT.customerViewUrl, {
+      search: { mailaddr: [address] }, // [Sheet:重要機能テスト第7版 row497]
+    });
+
+    expect(one.slice(1)).toHaveLength(1);
+    expect(one[1]?.[0]).toBe(customerId);
+  });
+
+  test('an address with no customer record is refused rather than given an empty URL', async ({ rmmApi }) => {
+    const body = await rmmApi.callForError(API_ENDPOINT.customerViewUrl, {
+      search: { mailaddr: ['error@error.com'] }, // [Sheet:重要機能テスト第7版 row500]
+    });
+
+    expect(body.status).toBe('error');
+    expect(body.errors.code).toBe(API_ERROR.noMatchingData);
+    expect(body.errors.msg).toContain('対象データが存在しません'); // [Sheet:重要機能テスト第7版 row500 expected]
+  });
+
+  test('the form list matches フォーム一覧, published or not', async ({ rmmApi, inquiryFormList }) => {
+    const rows = await rmmApi.callForCsv(API_ENDPOINT.inquiryFormList, {}); // [Sheet:重要機能テスト第7版 row521]
+
+    expect(rows[0]).toEqual(['ID', '名称']); // [Sheet:重要機能テスト第7版 row521 expected]
+
+    await inquiryFormList.goto();
+    const onScreen = await inquiryFormList.formNames();
+
+    // The sheet is explicit that the API ignores publication state, so the two sides must agree
+    // exactly — a shorter API list would mean non-public forms are being filtered out.
+    expect(new Set(rows.slice(1).map((row) => row[1]))).toEqual(new Set(onScreen));
+  });
+
+  test('a measurement query without measuretype names the parameter it wants', async ({ rmmApi }) => {
+    // The data path needs a mail that was delivered and opened, which this suite cannot produce.
+    // The rejection is what stays deterministic, and its description is how the contract is
+    // discoverable at all.
+    const body = await rmmApi.callForError(API_ENDPOINT.measurementData, {
+      search: { date: '2023-07-23', include_customer_data: '1' }, // [Sheet:重要機能テスト第7版 row508]
+    });
+
+    expect(body.status).toBe('error');
+    expect(body.errors.code).toBe(API_ERROR.invalidParameter);
+    expect(body.errors.description?.map((item) => item.name)).toContain('measuretype');
+  });
+
+  test('an answer query without formid names the parameter it wants', async ({ rmmApi }) => {
+    const body = await rmmApi.callForError(API_ENDPOINT.inquiryFormAnswerList, {
+      search: { fromdate: '2023-10-16', todate: '2023-10-18' }, // [Sheet:重要機能テスト第7版 row523]
+    });
+
+    expect(body.status).toBe('error');
+    expect(body.errors.code).toBe(API_ERROR.invalidParameter);
+    expect(body.errors.description?.map((item) => item.name)).toContain('formid');
+  });
+
+  test('CSV import registers a customer and reports success as JSON', async ({
+    rmmApi,
+    customerRecords,
+    dataNamespace,
+  }) => {
+    const email = `${dataNamespace}_api@example.com`;
+    customerRecords.track(email);
+
+    // Unlike the UI wizard there is no column-mapping step, so the header has to carry the field
+    // name itself. Confirmed by the query below rather than assumed: a header the importer does
+    // not recognise produces a success response with nothing registered.
+    const response = await rmmApi.importCustomerCsv(
+      { ...CSV_IMPORT_SETTING.registerWithoutOverwrite, login_id: env.username }, // [Sheet:重要機能テスト第7版 row470]
+      { name: 'api-import.csv', content: `${CUSTOMER_FIELD.mailAddress}\r\n${email}\r\n` },
+    );
+
+    // The one endpoint whose success is JSON rather than CSV.
+    const body = (await response.json()) as { status: string; code: number };
+    expect(body.status).toBe('success'); // [Sheet:重要機能テスト第7版 row470 expected]
+    expect(body.code).toBe(200);
+
+    const registered = await rmmApi.callForCsv(API_ENDPOINT.customerViewUrl, {
+      search: { mailaddr: [email] },
+    });
+    expect(registered.slice(1)).toHaveLength(1);
   });
 });
