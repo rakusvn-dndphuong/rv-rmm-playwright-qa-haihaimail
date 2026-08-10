@@ -20,6 +20,8 @@ export class PublicInquiryFormPage {
   readonly emailField: Locator;
   readonly consentCheckbox: Locator;
   readonly submitButton: Locator;
+  /** Shown in place of navigating away when a required field was left empty. */
+  readonly errorMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -29,6 +31,7 @@ export class PublicInquiryFormPage {
     this.emailField = this.frame.locator('#cust_prop_-4');
     this.consentCheckbox = this.frame.getByRole('checkbox', { name: '同意する' });
     this.submitButton = this.frame.getByRole('button', { name: '送信する' });
+    this.errorMessage = this.frame.getByText('入力内容にエラーがあります。');
   }
 
   /**

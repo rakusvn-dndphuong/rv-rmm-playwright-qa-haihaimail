@@ -5,7 +5,9 @@ import { GlobalNav } from '@components/global-nav';
 import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
 import { CsvExportWizardPage } from '@pages/customer/csv-export-wizard.page';
 import { CustomerListPage } from '@pages/customer/customer-list.page';
+import { InquiryFormDesignPage } from '@pages/form/inquiry-form-design.page';
 import { InquiryFormDetailPage } from '@pages/form/inquiry-form-detail.page';
+import { InquiryFormEditPage } from '@pages/form/inquiry-form-edit.page';
 import { InquiryFormListPage } from '@pages/form/inquiry-form-list.page';
 import { BackNumberSettingPage } from '@pages/group/back-number-setting.page';
 import { DeliveryListCopyPage } from '@pages/group/delivery-list-copy.page';
@@ -18,6 +20,7 @@ import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
 import { type DraftTracker, createDraftTracker, deleteTrackedDrafts } from './group-mail-drafts';
+import { type InquiryFormTracker, createFormTracker, deleteTrackedForms } from './inquiry-forms';
 import type { TestOptions } from './options';
 
 type PageFixtures = {
@@ -29,6 +32,10 @@ type PageFixtures = {
   basicSetting: BasicSettingPage;
   inquiryFormList: InquiryFormListPage;
   inquiryFormDetail: InquiryFormDetailPage;
+  inquiryFormEdit: InquiryFormEditPage;
+  inquiryFormDesign: InquiryFormDesignPage;
+  /** Register forms a test creates; teardown deletes them, and their answers, even on failure. */
+  inquiryForms: InquiryFormTracker;
   groupList: GroupListPage;
   backNumberSetting: BackNumberSettingPage;
   deliveryListCopy: DeliveryListCopyPage;
@@ -92,6 +99,20 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   inquiryFormDetail: async ({ page }, use) => {
     await use(new InquiryFormDetailPage(page));
+  },
+
+  inquiryFormEdit: async ({ page }, use) => {
+    await use(new InquiryFormEditPage(page));
+  },
+
+  inquiryFormDesign: async ({ page }, use) => {
+    await use(new InquiryFormDesignPage(page));
+  },
+
+  inquiryForms: async ({ inquiryFormList }, use) => {
+    const { tracker, tracked } = createFormTracker();
+    await use(tracker);
+    await deleteTrackedForms(inquiryFormList, tracked);
   },
 
   groupList: async ({ page }, use) => {

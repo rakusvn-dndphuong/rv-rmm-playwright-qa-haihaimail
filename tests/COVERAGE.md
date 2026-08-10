@@ -19,6 +19,7 @@ Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 | 15. 連携API                            | `api/TenantApi.flow.spec.ts`                 | All seven endpoints. See the note below on what "covered" means for `measuredatalist/get`              |
 | 13. CSV一括処理API + its result screen | `api/TenantApi.flow.spec.ts`                 | `custcsv/import` through to 一括登録・削除の処理結果 showing 【API連携】 完了 成功1 失敗0              |
 | 2. Group mail — wizard to 一時保存     | `group/GroupMailDraft.flow.spec.ts`          | Format dialog, STEP1 fields, draft saved and deleted in teardown. Sending stays manual                 |
+| 17. Inquiry form — create to 回答数    | `form/InquiryFormLifecycle.flow.spec.ts`     | Creates its own form, designs it, publishes it, answers it, deletes it. 通知設定 and 表示回数 excluded |
 | (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                                 |
 | (module structure)                     | `smoke/ModuleStructure.smoke.spec.ts`        | Columns and tabs of ステップメール, 日程調整, ポップアップ, スポット配信, クーポン, レポート, 配信履歴 |
 | (helpers)                              | `unit/csv.spec.ts`                           | CSV parsing and escaping, no browser needed                                                            |
@@ -42,7 +43,8 @@ undo the write. They go as far as they can without leaving a mark:
 | 2. Group mail — everything after 一時保存                                        | STEP2-4, 配信予約, メモリー配信, 配信禁止時間帯 and the post-send checks. Sending delivers to inboxes the team reads by hand, so this needs a dedicated test group with disposable addresses before it can be automated |
 | 4. Step mail, 5. Delivery status, 7. A/B test, 8/10. MA, 11. CV, 12. Follow mail | List structure is checked; the flows are not started. `docs/next-modules-plan.md` says which of these are blocked on a delivered mail and which are not                                                                 |
 | 15. API — the data path of `measuredatalist/get` and `inquiryformanswerlist/get` | Both need rows that only a delivered, opened mail produces. The specs pin each endpoint's parameter handling instead, which is not the same on both — see the note below                                                |
-| 17/18/19. Inquiry form responses, popup, appointment form                        | Only the form-registration path is covered so far. `docs/next-modules-plan.md` has the step-by-step read of 17 and 18                                                                                                   |
+| 17. 通知設定 / サンクスメール, and フォーム表示回数                              | Both mails are configurable but their only observable effect is a delivered mail. 表示回数 carries a five-minute lag the sheet states outright (row 572), too long to poll in a spec                                    |
+| 18/19. Popup, appointment form                                                   | Not started. `docs/next-modules-plan.md` has the step-by-step read of 18                                                                                                                                                |
 
 ### Two endpoints, two contracts
 

@@ -11,11 +11,43 @@ export class InquiryFormDetailPage extends BasePage {
   /** Anchor holding the visitor-facing URL. */
   readonly publicPageLink: Locator;
   readonly responseListTab: Locator;
+  /**
+   * The 公開/非公開 switch — an empty anchor styled as a toggle, sitting next to the 状態 badge.
+   * Its class carries the state, and the app's own spelling of it is `inquity`.
+   */
+  readonly publishSwitch: Locator;
+  readonly statusBadge: Locator;
+  /** Confirm button of the ThickBox the switch raises. */
+  readonly publishDialogConfirm: Locator;
 
   constructor(page: Page) {
     super(page);
     this.publicPageLink = page.locator('#publicWebPage');
     this.responseListTab = page.getByRole('link', { name: '回答一覧' });
+    this.publishSwitch = page.locator('a.fw-btn-inquity-form');
+    this.statusBadge = page.locator('span[class*="fw-status"]').first();
+    this.publishDialogConfirm = page.locator('#hmThickBoxIfAlertSettingSendMailBtnPublicFormId');
+  }
+
+  async goto(formId: string): Promise<void> {
+    await this.gotoAction('ViewInquiryForm', { inquiry_form_id: formId });
+  }
+
+  async status(): Promise<string> {
+    return (await this.statusBadge.innerText()).trim();
+  }
+
+  /**
+   * Publishes the form through the switch and its confirmation.
+   *
+   * With 通知設定 left alone the dialog warns that no notification mail will go out — which is
+   * the state a freshly created form is in, so a spec that never configures notifications always
+   * meets this variant.
+   */
+  async publish(): Promise<void> {
+    await this.publishSwitch.click();
+    await this.publishDialogConfirm.click();
+    await this.page.waitForLoadState('domcontentloaded');
   }
 
   /**
