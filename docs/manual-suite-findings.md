@@ -64,8 +64,10 @@ Each of these has two readings and the sheet supports both.
 12. **The module never deletes the popups it creates.** Two new popup records per run, kept
     forever, with image uploads alongside them.
 13. **「thu nhỏ」 and 「phóng to」 are Vietnamese words inside Japanese corner brackets** where every
-    other bracketed token is a verbatim JP label. They are placeholders for an icon-only control,
-    not on-screen text — a spec cannot locate them by name.
+    other bracketed token is a verbatim JP label. **Resolved:** they are icon buttons with no text
+    at all, and their aria-labels are 「ポップアップを最小化」 and 「ポップアップを開く」 — open,
+    not maximise. Read off a rendered popup, and now used by
+    `popup/PopupDisplay.flow.spec.ts`. The steps would be followable if the sheet said that.
 14. **Minimize/maximize is exercised on the wrong popup** — the steps act on popup _1, but the
     minimise behaviour was configured on popup _2.
 15. **Webページ表示数 = 3 is unexplained**: the module loads the page twice.

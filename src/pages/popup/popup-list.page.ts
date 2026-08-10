@@ -53,9 +53,21 @@ export class PopupListPage extends BasePage {
     };
   }
 
-  /** Whether the list still carries this popup. Cheap enough to ask before deleting again. */
+  /**
+   * Whether the list still carries this popup.
+   *
+   * Waits for the table to have rows before answering. ポップアップ一覧 hands back an empty read
+   * often enough to matter, and a caller that treats "not found" as "already deleted" turns one
+   * such read into a popup nobody deletes — which is how one survived a green run.
+   */
   async exists(popupId: string): Promise<boolean> {
     await this.goto();
+    await this.page
+      .locator('input[name="popup_id[]"]')
+      .first()
+      .waitFor({ state: 'attached', timeout: 10_000 })
+      .catch(() => undefined);
+
     return (await this.page.locator(`input[name="popup_id[]"][value="${popupId}"]`).count()) > 0;
   }
 

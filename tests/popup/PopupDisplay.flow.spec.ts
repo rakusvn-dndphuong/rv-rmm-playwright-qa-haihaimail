@@ -1,4 +1,5 @@
 import { expect, test } from '@fixtures/index';
+import { RenderedPopup } from '@pages/popup/rendered-popup.page';
 import { serveHtml } from '@utils/local-page-host';
 
 /**
@@ -11,8 +12,10 @@ import { serveHtml } from '@utils/local-page-host';
  * What this proves that the administration spec cannot: a published popup, matched by its
  * 表示するWebページのURL rule, actually reaches a page carrying the tag and renders there.
  *
- * Still out of reach: the minimise, maximise and close icons of steps 15-21. They are icon-only
- * controls the sheet names in Vietnamese, and nothing in this repo has established what they are.
+ * Steps 15-16 are here too. The sheet calls those controls 「thu nhỏ」 and 「phóng to」, which name
+ * nothing findable; they are icon buttons whose aria-labels turn out to be 「ポップアップを最小化」
+ * and 「ポップアップを開く」. Step 17's 「x」 is not a separate control on this popup — with
+ * 閉じるボタンの挙動 left at its default the close affordance *is* the minimise one.
  */
 const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -68,18 +71,22 @@ test.describe('popup display', () => {
       await visitorPage.goto(host.url);
 
       // The client mounts the popup into a div of its own and shows it in an iframe.
-      // [Screenshot: rendered popup on the hosted page 2026-08-10 — iframe title, verbatim]
-      const popupFrame = visitorPage.locator('iframe[title="ポップアップ"]');
-      await expect(popupFrame.first()).toBeAttached({ timeout: 30_000 });
-
-      const container = visitorPage.locator('div[id^="js-popup__div"]');
-      await expect(container).toBeAttached();
+      const popup = new RenderedPopup(visitorPage);
+      await popup.waitForDisplay();
 
       // The one on the air is the image kind rather than a form — the class the client puts on the
       // iframe is how the two are told apart from outside.
-      const active = container.locator('div[id^="js-popup__iframe-"][class*="--is-active"]');
-      await expect(active.first()).toBeVisible();
-      await expect(active.first().locator('iframe').first()).toHaveClass(/--image/);
+      await expect(popup.activeWrapper.first().locator('iframe').first()).toHaveClass(/--image/);
+      await expect(popup.imageLink).toBeVisible();
+
+      // Step 15: collapse it. Everything but the one control goes away.
+      await popup.minimiseButton.click();
+      await expect(popup.reopenButton).toBeVisible();
+      await expect(popup.imageLink).toBeHidden();
+
+      // Step 16: bring it back.
+      await popup.reopenButton.click();
+      await expect(popup.imageLink).toBeVisible();
     } finally {
       await visitor.close();
       await host.close();
