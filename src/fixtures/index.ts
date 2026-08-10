@@ -11,6 +11,8 @@ import { InquiryFormEditPage } from '@pages/form/inquiry-form-edit.page';
 import { InquiryFormListPage } from '@pages/form/inquiry-form-list.page';
 import { BackNumberSettingPage } from '@pages/group/back-number-setting.page';
 import { DeliveryListCopyPage } from '@pages/group/delivery-list-copy.page';
+import { GroupCustomerListPage } from '@pages/group/group-customer-list.page';
+import { GroupEditPage } from '@pages/group/group-edit.page';
 import { GroupMailListPage } from '@pages/group/group-mail-list.page';
 import { GroupMailWizardPage } from '@pages/group/group-mail-wizard.page';
 import { GroupListPage } from '@pages/group/group-list.page';
@@ -22,6 +24,7 @@ import { CsvReportListPage } from '@pages/report/csv-report-list.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
+import { type DeliveryGroupTracker, createGroupTracker, deleteTrackedGroups } from './delivery-groups';
 import { type DraftTracker, createDraftTracker, deleteTrackedDrafts } from './group-mail-drafts';
 import { type InquiryFormTracker, createFormTracker, deleteTrackedForms } from './inquiry-forms';
 import { type PopupTracker, createPopupTracker, deleteTrackedPopups } from './popups';
@@ -41,6 +44,10 @@ type PageFixtures = {
   /** Register forms a test creates; teardown deletes them, and their answers, even on failure. */
   inquiryForms: InquiryFormTracker;
   groupList: GroupListPage;
+  groupEdit: GroupEditPage;
+  groupCustomerList: GroupCustomerListPage;
+  /** Register delivery groups a test creates; teardown deletes them even on failure. */
+  deliveryGroups: DeliveryGroupTracker;
   backNumberSetting: BackNumberSettingPage;
   deliveryListCopy: DeliveryListCopyPage;
   groupMailWizard: GroupMailWizardPage;
@@ -118,14 +125,28 @@ export const test = base.extend<TestOptions & PageFixtures>({
     await use(new InquiryFormDesignPage(page));
   },
 
-  inquiryForms: async ({ inquiryFormList }, use) => {
+  inquiryForms: async ({ inquiryFormList, inquiryFormDetail }, use) => {
     const { tracker, tracked } = createFormTracker();
     await use(tracker);
-    await deleteTrackedForms(inquiryFormList, tracked);
+    await deleteTrackedForms(inquiryFormList, inquiryFormDetail, tracked);
   },
 
   groupList: async ({ page }, use) => {
     await use(new GroupListPage(page));
+  },
+
+  groupEdit: async ({ page }, use) => {
+    await use(new GroupEditPage(page));
+  },
+
+  groupCustomerList: async ({ page }, use) => {
+    await use(new GroupCustomerListPage(page));
+  },
+
+  deliveryGroups: async ({ groupList }, use) => {
+    const { tracker, tracked } = createGroupTracker();
+    await use(tracker);
+    await deleteTrackedGroups(groupList, tracked);
   },
 
   backNumberSetting: async ({ page }, use) => {

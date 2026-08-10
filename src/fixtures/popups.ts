@@ -22,9 +22,18 @@ export function createPopupTracker(): { tracker: PopupTracker; tracked: string[]
   };
 }
 
+/**
+ * Deletes whatever the test did not delete itself.
+ *
+ * A spec that removes its own popup as part of what it asserts leaves nothing for this to do, so
+ * a popup already gone is the good case, not an error.
+ */
 export async function deleteTrackedPopups(list: PopupListPage, tracked: string[]): Promise<void> {
   for (const popupId of tracked) {
     try {
+      if (!(await list.exists(popupId))) {
+        continue;
+      }
       await list.deletePopup(popupId);
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);

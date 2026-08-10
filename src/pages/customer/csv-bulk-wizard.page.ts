@@ -59,6 +59,16 @@ export class CsvBulkWizardPage extends BasePage {
     await this.gotoAction('SelectCustCsvType');
   }
 
+  /**
+   * The same wizard entered from a delivery group's 配信リストの登録・除外.
+   *
+   * It skips the type-picking step — the group and the operation are both in the URL — and has no
+   * group checkbox on the confirm step, because the group is already decided.
+   */
+  async gotoGroupImport(gid: string): Promise<void> {
+    await this.gotoAction('UploadGroupCustCsv', { gid, importType: 0 });
+  }
+
   async chooseBulkRegister(): Promise<void> {
     await this.bulkRegisterOption.check();
     await this.nextButton.click();
@@ -81,6 +91,17 @@ export class CsvBulkWizardPage extends BasePage {
 
   async mapColumn(index: number, databaseField: string): Promise<void> {
     await this.columnSelect(index).selectOption({ label: databaseField });
+  }
+
+  /**
+   * Advances from 読込項目の設定 to 読込データの確認.
+   *
+   * On the group branch this 次へ is an `<input type="button">` going through `buttonDeSubmit`,
+   * so it raises the same dialog pair as the final submit. Clicking it plainly leaves the wizard
+   * standing on step 2 with no error, and the import silently never happens.
+   */
+  async confirmColumnMapping(): Promise<void> {
+    await this.clickThroughDialogs(this.nextButton);
   }
 
   /** Confirms the import. Raises 「一括登録を実行します。よろしいですか？」 plus a beforeunload prompt. */

@@ -53,6 +53,12 @@ export class PopupListPage extends BasePage {
     };
   }
 
+  /** Whether the list still carries this popup. Cheap enough to ask before deleting again. */
+  async exists(popupId: string): Promise<boolean> {
+    await this.goto();
+    return (await this.page.locator(`input[name="popup_id[]"][value="${popupId}"]`).count()) > 0;
+  }
+
   async deletePopup(popupId: string): Promise<void> {
     await this.goto();
     await this.page.locator(`input[name="popup_id[]"][value="${popupId}"]`).check();

@@ -79,16 +79,22 @@ Worth confirming that reading before writing assertions around it.
 
 ## Ready, but it has to put the tenant back
 
-### 5. Delivery status (rows 243-277)
+### 5. Delivery status (rows 243-277) — items 4 and 6 done, item 1 will not be
 
-The only module in the 4/5/7/11/12 group that does not depend on receiving mail. It covers 配信状態
-の自動同期 OFF→ON, bulk status change by CSV in both directions, and 配信リストの登録・更新.
+The only module in the 4/5/7/11/12 group that does not depend on receiving mail. Items 4 and 6, the
+bulk status changes, are automated: the spec builds its own group, imports its own addresses, moves
+them 配信可能 → 配信停止 → 配信可能, and deletes the group. Nothing shared is touched.
 
-It also flips 顧客レコードメンテナンス > 配信状態の同期設定 tenant-wide and moves customer records
-in 重要機能テストグループ１ and 重要機能テストプラン１/２ between 配信停止 and 配信可能. That is
-shared state the manual run depends on, so the spec restores the sync setting the way
-`setting/BasicSetting.flow.spec.ts` already does, and confines status changes to records it created
-itself rather than the fixed ones.
+**Item 1 is not a restore-and-move-on case, and this plan said otherwise before anyone looked.**
+配信状態の自動同期 is not a setting whose effect ends when you switch it back. Switching it on
+propagates 配信停止 across every group and step-mail plan in the tenant, retroactively — the sheet's
+own rows 244-249 walk through exactly that, with dummy1 and dummy2 going from 配信可能 in
+重要機能テストプラン１ to 配信停止 the moment the sync is enabled. Switching it off afterwards leaves
+them stopped. The out-of-sync starting state the manual module needs would be gone, and nothing in
+the UI puts it back.
+
+Both toggles read 自動同期オフ today. Automating item 1 needs either an explicit decision that
+destroying that state is acceptable, or a tenant this suite owns outright.
 
 Items 2 and 3 (cancel from a form, cancel by kara mail) need an inbound mail and stay out.
 
@@ -122,5 +128,5 @@ the measurement itself needs a hosted page and four browsers, and the sheet says
 
 1. ~~**17**~~ — done.
 2. ~~**18**, administration half~~ — done. Its display half needs the host page described above.
-3. **5** — real regression value, needs the restore discipline to be right first.
+3. ~~**5**~~ — items 4 and 6 done. Item 1 needs a decision, not more test code.
 4. Raise the mailbox question. Everything else waits on the answer.

@@ -51,6 +51,18 @@ export class InquiryFormDetailPage extends BasePage {
   }
 
   /**
+   * Takes the form off the air. Unlike publishing, this asks nothing and shows no dialog.
+   *
+   * Worth having beyond the manual step that calls for it: a published form cannot be deleted at
+   * all — the delete dialog replaces its 削除 button with an OK — so this is the first half of
+   * removing one.
+   */
+  async unpublish(): Promise<void> {
+    await this.publishSwitch.click();
+    await this.page.waitForLoadState('domcontentloaded');
+  }
+
+  /**
    * The visitor-facing URL of this form.
    *
    * Shape is `https://<host>:8002/hai2form/<uuid>` — a different origin from the admin UI, and

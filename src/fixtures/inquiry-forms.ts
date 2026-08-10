@@ -1,3 +1,4 @@
+import type { InquiryFormDetailPage } from '@pages/form/inquiry-form-detail.page';
 import type { InquiryFormListPage } from '@pages/form/inquiry-form-list.page';
 
 /**
@@ -25,14 +26,26 @@ export function createFormTracker(): { tracker: InquiryFormTracker; tracked: str
 }
 
 /**
- * Deletes the tracked forms.
+ * Deletes the tracked forms, taking each off the air first.
+ *
+ * The app refuses to delete a published form: its delete dialog swaps the 削除 button for an OK
+ * and says 「公開中のフォームが含まれています」. A teardown that goes straight to deleting therefore
+ * fails on exactly the forms a test published — which is all of them.
  *
  * Reported but not thrown, like the customer-record teardown: an error here would mask whatever
  * the test was actually failing on, and the warning names what is left behind.
  */
-export async function deleteTrackedForms(list: InquiryFormListPage, tracked: string[]): Promise<void> {
+export async function deleteTrackedForms(
+  list: InquiryFormListPage,
+  detail: InquiryFormDetailPage,
+  tracked: string[],
+): Promise<void> {
   for (const formId of tracked) {
     try {
+      await detail.goto(formId);
+      if ((await detail.status()) === '公開') {
+        await detail.unpublish();
+      }
       await list.deleteForm(formId);
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
