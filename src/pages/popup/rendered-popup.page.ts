@@ -22,7 +22,18 @@ export class RenderedPopup {
   readonly minimiseButton: Locator;
   /** The single button a collapsed popup leaves behind. */
   readonly reopenButton: Locator;
-  /** The image itself, wrapped in the link that leads to 移動先URL. */
+  /**
+   * The real close button, which only exists when 閉じるボタンの挙動 is something other than
+   * 最小化して表示する. At the default there is no such control and the minimise one stands in.
+   */
+  readonly closeButton: Locator;
+  /**
+   * The image, wrapped in a link that does **not** go to 移動先URL directly.
+   *
+   * It points at `<tenant>:8002/popup/link/<uuid>` and opens in a new tab. That hop is the tenant
+   * counting the reaction before sending the visitor on, which is why リアクション数 moves at all —
+   * and why asserting this href equals the configured 移動先URL would be wrong.
+   */
   readonly imageLink: Locator;
 
   constructor(page: Page) {
@@ -33,6 +44,7 @@ export class RenderedPopup {
     // Two buttons carry the minimise label, one of them hidden, so the visible one is the control.
     this.minimiseButton = this.frame.locator('button[aria-label="ポップアップを最小化"]:visible');
     this.reopenButton = this.frame.locator('button[aria-label="ポップアップを開く"]:visible');
+    this.closeButton = this.frame.locator('button[aria-label="ポップアップを閉じる"]:visible');
     this.imageLink = this.frame.locator('a.inquiry-popup-image__link');
   }
 

@@ -2,6 +2,18 @@ import type { Locator, Page } from '@playwright/test';
 
 import { BasePage } from '@pages/base.page';
 
+/**
+ * 閉じるボタンの挙動 — what the popup's own close control does, by radio value.
+ *
+ * The choice decides which control the visitor even gets: at `minimise`, the default, there is no
+ * separate close button at all and the close affordance is the minimise one.
+ */
+export const CLOSE_BUTTON_BEHAVIOUR = {
+  minimise: '1',
+  neverShowAgain: '2',
+  showOnNextVisit: '3',
+} as const;
+
 /** The fields an image popup will not save without. */
 export type ImagePopup = {
   name: string;
@@ -11,6 +23,8 @@ export type ImagePopup = {
   displayUrl: string;
   /** Where clicking the image takes the visitor. */
   redirectUrl: string;
+  /** Defaults to 最小化して表示する when left out, which is what the screen itself preselects. */
+  closeBehaviour?: (typeof CLOSE_BUTTON_BEHAVIOUR)[keyof typeof CLOSE_BUTTON_BEHAVIOUR];
 };
 
 /**
@@ -55,6 +69,10 @@ export class PopupEditPage extends BasePage {
       mimeType: 'image/png',
       buffer: popup.image.buffer,
     });
+
+    if (popup.closeBehaviour) {
+      await this.page.locator(`input[name="close_button_type"][value="${popup.closeBehaviour}"]`).check();
+    }
 
     await this.nameInput.fill(popup.name);
     await this.titleBackgroundColor.fill(popup.titleBackgroundColor);

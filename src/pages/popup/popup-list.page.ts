@@ -43,8 +43,15 @@ export class PopupListPage extends BasePage {
     return names.map((name) => name.trim());
   }
 
-  /** Cell order: checkbox, ID, name, 状態, 表示する内容, Webページ表示数, ポップアップ表示数, リアクション数. */
+  /**
+   * Cell order: checkbox, ID, name, 状態, 表示する内容, Webページ表示数, ポップアップ表示数,
+   * リアクション数.
+   *
+   * Navigates first. Callers reach for this after doing something on another screen — publishing,
+   * or watching a visitor click — and reading the row off whatever page is open finds nothing.
+   */
   async rowValues(name: string): Promise<{ status: string; content: string; reactions: number }> {
+    await this.goto();
     const cells = this.rowFor(name).locator('td');
     return {
       status: (await cells.nth(3).innerText()).trim(),
