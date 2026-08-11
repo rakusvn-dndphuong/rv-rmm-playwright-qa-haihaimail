@@ -22,6 +22,8 @@ import { PopupDetailPage } from '@pages/popup/popup-detail.page';
 import { PopupEditPage } from '@pages/popup/popup-edit.page';
 import { PopupListPage } from '@pages/popup/popup-list.page';
 import { CsvReportListPage } from '@pages/report/csv-report-list.page';
+import { StepMailPlanEditPage } from '@pages/stepmail/step-mail-plan-edit.page';
+import { StepMailPlanListPage } from '@pages/stepmail/step-mail-plan-list.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 import { SettingTagPage } from '@pages/setting/setting-tag.page';
 
@@ -30,6 +32,7 @@ import { type DeliveryGroupTracker, createGroupTracker, deleteTrackedGroups } fr
 import { type DraftTracker, createDraftTracker, deleteTrackedDrafts } from './group-mail-drafts';
 import { type InquiryFormTracker, createFormTracker, deleteTrackedForms } from './inquiry-forms';
 import { type PopupTracker, createPopupTracker, deleteTrackedPopups } from './popups';
+import { type StepMailPlanTracker, createPlanTracker, deleteTrackedPlans } from './step-mail-plans';
 import type { TestOptions } from './options';
 
 type PageFixtures = {
@@ -55,6 +58,10 @@ type PageFixtures = {
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
   csvReportList: CsvReportListPage;
+  stepMailPlanList: StepMailPlanListPage;
+  stepMailPlanEdit: StepMailPlanEditPage;
+  /** Register step-mail plans a test creates; teardown deletes them even on failure. */
+  stepMailPlans: StepMailPlanTracker;
   settingTag: SettingTagPage;
   appointmentSetting: AppointmentSettingPage;
   popupList: PopupListPage;
@@ -171,6 +178,20 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   csvReportList: async ({ page }, use) => {
     await use(new CsvReportListPage(page));
+  },
+
+  stepMailPlanList: async ({ page }, use) => {
+    await use(new StepMailPlanListPage(page));
+  },
+
+  stepMailPlanEdit: async ({ page }, use) => {
+    await use(new StepMailPlanEditPage(page));
+  },
+
+  stepMailPlans: async ({ stepMailPlanList }, use) => {
+    const { tracker, tracked } = createPlanTracker();
+    await use(tracker);
+    await deleteTrackedPlans(stepMailPlanList, tracked);
   },
 
   settingTag: async ({ page }, use) => {
