@@ -126,6 +126,17 @@ the measurement itself needs a hosted page and four browsers, and the sheet says
 ## Suggested order
 
 1. ~~**17**~~ — done.
-2. ~~**18**, administration half~~ — done. Its display half needs the host page described above.
+2. ~~**18**~~ — done, both halves. Only the batched counters are left, and those are a wait, not a gap.
 3. ~~**5**~~ — items 4 and 6 done. Item 1 needs a decision, not more test code.
-4. Raise the mailbox question. Everything else waits on the answer.
+4. ~~**19**, steps 1-9~~ — done. The rest of the module needs a real calendar account.
+5. Raise the mailbox question. Everything else waits on the answer.
+
+## What is left, and what each one is waiting for
+
+- **A mailbox a test can poll** — modules 2, 4, 7, 12, plus 1.顧客登録 #3, 5 items 2-3, 17's two
+  mails, and the data path of two API endpoints. One change, nine pieces of coverage.
+- **A decision on 配信状態の自動同期** — module 5 item 1. Destructive and irreversible as it stands.
+- **A calendar account we control** — module 19 from step 10.
+- **A hosted page and four browsers** — module 11, conversion measurement.
+- **Patience, or a way to force the aggregation** — every batched counter: フォーム表示回数,
+  リアクション数, Webページ表示数.

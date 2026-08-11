@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 
 import { RmmApiClient } from '@api/rmm-api-client';
+import { AppointmentSettingPage } from '@pages/appointment/appointment-setting.page';
 import { GlobalNav } from '@components/global-nav';
 import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
 import { CsvExportWizardPage } from '@pages/customer/csv-export-wizard.page';
@@ -55,6 +56,7 @@ type PageFixtures = {
   groupMailList: GroupMailListPage;
   csvReportList: CsvReportListPage;
   settingTag: SettingTagPage;
+  appointmentSetting: AppointmentSettingPage;
   popupList: PopupListPage;
   popupEdit: PopupEditPage;
   popupDetail: PopupDetailPage;
@@ -173,6 +175,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   settingTag: async ({ page }, use) => {
     await use(new SettingTagPage(page));
+  },
+
+  appointmentSetting: async ({ page }, use) => {
+    await use(new AppointmentSettingPage(page));
   },
 
   popupList: async ({ page }, use) => {

@@ -7,26 +7,27 @@ Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 
 ## Automated
 
-| Manual case                            | Spec                                         | Notes                                                                                                  |
-| -------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 0.事前準備 #1 Login                    | `setup/auth.setup.ts`, `smoke/login.spec.ts` | One login per suite, shared as storage state                                                           |
-| 0.事前準備 #2 Export customer record   | `customer/CustomerCsvExport.flow.spec.ts`    | Direct download, not a queued job. Covers Shift_JIS default and the UTF-8 option                       |
-| 0.事前準備 #3 Clear customer record    | `customer/CustomerCsv.flow.spec.ts`          | Bulk delete, scoped to rows the run created                                                            |
-| 0.事前準備 #4 配信リスト確定タイミング | `setting/BasicSetting.flow.spec.ts`          | Switches the setting and restores it                                                                   |
-| 0.事前準備 #8 API setting              | `setting/BasicSetting.flow.spec.ts`          | Read-only: token exists, API IP restriction is しない. Regeneration deliberately not automated         |
-| 1.顧客登録 #1 CSV一括登録              | `customer/CustomerCsv.flow.spec.ts`          | Single column mapped to メールアドレス                                                                 |
-| 1.顧客登録 #2 Form registration        | `form/InquiryFormRegistration.flow.spec.ts`  | Full path: public form on port 8002 → customer record → cleanup                                        |
-| 15. 連携API                            | `api/TenantApi.flow.spec.ts`                 | All seven endpoints. See the note below on what "covered" means for `measuredatalist/get`              |
-| 13. CSV一括処理API + its result screen | `api/TenantApi.flow.spec.ts`                 | `custcsv/import` through to 一括登録・削除の処理結果 showing 【API連携】 完了 成功1 失敗0              |
-| 2. Group mail — wizard to 一時保存     | `group/GroupMailDraft.flow.spec.ts`          | Format dialog, STEP1 fields, draft saved and deleted in teardown. Sending stays manual                 |
-| 17. Inquiry form — create to 回答数    | `form/InquiryFormLifecycle.flow.spec.ts`     | Creates its own form, designs it, publishes it, answers it, deletes it. 通知設定 and 表示回数 excluded |
-| 18. Popup — administration half        | `popup/PopupLifecycle.flow.spec.ts`          | Image popup created, listed, read on its detail screen, deleted                                        |
-| 5. 配信状態 — items 4 and 6            | `group/DeliveryStatus.flow.spec.ts`          | Own group, own addresses, bulk move 配信可能 ⇄ 配信停止, counters and rows checked, group deleted      |
-| 18. Popup — display half, steps 12-19  | `popup/PopupDisplay.flow.spec.ts`            | 共通タグ served from 127.0.0.1; renders, minimises, reopens, closes for good, and its link 302s        |
-| 1.顧客登録 #4/#5 Copy delivery list    | `group/GroupDeliveryList.flow.spec.ts`       | Copies into a group of its own and checks the destination count, then deletes the group                |
-| (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`           | All twelve top-level screens render behind the session                                                 |
-| (module structure)                     | `smoke/ModuleStructure.smoke.spec.ts`        | Columns and tabs of ステップメール, 日程調整, ポップアップ, スポット配信, クーポン, レポート, 配信履歴 |
-| (helpers)                              | `unit/csv.spec.ts`                           | CSV parsing and escaping, no browser needed                                                            |
+| Manual case                            | Spec                                                | Notes                                                                                                  |
+| -------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 0.事前準備 #1 Login                    | `setup/auth.setup.ts`, `smoke/login.spec.ts`        | One login per suite, shared as storage state                                                           |
+| 0.事前準備 #2 Export customer record   | `customer/CustomerCsvExport.flow.spec.ts`           | Direct download, not a queued job. Covers Shift_JIS default and the UTF-8 option                       |
+| 0.事前準備 #3 Clear customer record    | `customer/CustomerCsv.flow.spec.ts`                 | Bulk delete, scoped to rows the run created                                                            |
+| 0.事前準備 #4 配信リスト確定タイミング | `setting/BasicSetting.flow.spec.ts`                 | Switches the setting and restores it                                                                   |
+| 0.事前準備 #8 API setting              | `setting/BasicSetting.flow.spec.ts`                 | Read-only: token exists, API IP restriction is しない. Regeneration deliberately not automated         |
+| 1.顧客登録 #1 CSV一括登録              | `customer/CustomerCsv.flow.spec.ts`                 | Single column mapped to メールアドレス                                                                 |
+| 1.顧客登録 #2 Form registration        | `form/InquiryFormRegistration.flow.spec.ts`         | Full path: public form on port 8002 → customer record → cleanup                                        |
+| 15. 連携API                            | `api/TenantApi.flow.spec.ts`                        | All seven endpoints. See the note below on what "covered" means for `measuredatalist/get`              |
+| 13. CSV一括処理API + its result screen | `api/TenantApi.flow.spec.ts`                        | `custcsv/import` through to 一括登録・削除の処理結果 showing 【API連携】 完了 成功1 失敗0              |
+| 2. Group mail — wizard to 一時保存     | `group/GroupMailDraft.flow.spec.ts`                 | Format dialog, STEP1 fields, draft saved and deleted in teardown. Sending stays manual                 |
+| 17. Inquiry form — create to 回答数    | `form/InquiryFormLifecycle.flow.spec.ts`            | Creates its own form, designs it, publishes it, answers it, deletes it. 通知設定 and 表示回数 excluded |
+| 18. Popup — administration half        | `popup/PopupLifecycle.flow.spec.ts`                 | Image popup created, listed, read on its detail screen, deleted                                        |
+| 5. 配信状態 — items 4 and 6            | `group/DeliveryStatus.flow.spec.ts`                 | Own group, own addresses, bulk move 配信可能 ⇄ 配信停止, counters and rows checked, group deleted      |
+| 18. Popup — display half, steps 12-19  | `popup/PopupDisplay.flow.spec.ts`                   | 共通タグ served from 127.0.0.1; renders, minimises, reopens, closes for good, and its link 302s        |
+| 1.顧客登録 #4/#5 Copy delivery list    | `group/GroupDeliveryList.flow.spec.ts`              | Copies into a group of its own and checks the destination count, then deletes the group                |
+| 19. 日程調整の共通設定 — steps 1-9     | `appointment/AppointmentCommonSetting.flow.spec.ts` | All five fields changed, read back from the editor and the view screen, then restored                  |
+| (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`                  | All twelve top-level screens render behind the session                                                 |
+| (module structure)                     | `smoke/ModuleStructure.smoke.spec.ts`               | Columns and tabs of ステップメール, 日程調整, ポップアップ, スポット配信, クーポン, レポート, 配信履歴 |
+| (helpers)                              | `unit/csv.spec.ts`                                  | CSV parsing and escaping, no browser needed                                                            |
 
 ### Partly covered — read and confirm, stop before writing
 
@@ -50,7 +51,7 @@ to undo the write. It goes as far as it can without leaving a mark:
 | 15. API — the data path of `measuredatalist/get` and `inquiryformanswerlist/get` | Both need rows that only a delivered, opened mail produces. The specs pin each endpoint's parameter handling instead, which is not the same on both — see the note below                                                                                 |
 | 17. 通知設定 / サンクスメール, and フォーム表示回数                              | Both mails are configurable but their only observable effect is a delivered mail. 表示回数 carries a five-minute lag the sheet states outright (row 572), too long to poll in a spec                                                                     |
 | 18. Popup — リアクション数 and the other counters                                | Batched. Two minutes after a click the tenant answered with a 302 for, リアクション数 was still 0 — the same aggregation delay the sheet states for フォーム表示回数. The click is asserted by its redirect instead                                      |
-| 19. Appointment form                                                             | Not started. Step 20 links a real Google or Microsoft calendar and step 61 reads a mail                                                                                                                                                                  |
+| 19. Appointment form — steps 10 onward                                           | Step 20 links a real Google or Microsoft calendar, step 61 reads a mail. The common settings the rest of the module sits on are covered                                                                                                                  |
 
 ### Two endpoints, two contracts
 
