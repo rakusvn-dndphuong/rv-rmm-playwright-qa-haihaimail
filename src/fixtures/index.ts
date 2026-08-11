@@ -26,6 +26,7 @@ import { StepMailPlanEditPage } from '@pages/stepmail/step-mail-plan-edit.page';
 import { StepMailPlanListPage } from '@pages/stepmail/step-mail-plan-list.page';
 import { BasicSettingPage } from '@pages/setting/basic-setting.page';
 import { SettingTagPage } from '@pages/setting/setting-tag.page';
+import { VisitTagListPage } from '@pages/setting/visit-tag-list.page';
 
 import { type CustomerRecordTracker, createTracker, deleteTrackedRecords } from './customer-records';
 import { type DeliveryGroupTracker, createGroupTracker, deleteTrackedGroups } from './delivery-groups';
@@ -63,6 +64,7 @@ type PageFixtures = {
   /** Register step-mail plans a test creates; teardown deletes them even on failure. */
   stepMailPlans: StepMailPlanTracker;
   settingTag: SettingTagPage;
+  visitTagList: VisitTagListPage;
   appointmentSetting: AppointmentSettingPage;
   popupList: PopupListPage;
   popupEdit: PopupEditPage;
@@ -196,6 +198,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   settingTag: async ({ page }, use) => {
     await use(new SettingTagPage(page));
+  },
+
+  visitTagList: async ({ page }, use) => {
+    await use(new VisitTagListPage(page));
   },
 
   appointmentSetting: async ({ page }, use) => {
