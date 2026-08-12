@@ -13,10 +13,14 @@ test.describe('navigation guard', () => {
     browser,
     customerList,
   }) => {
-    // An empty storage state has to be spelled out. A context made inside the runner inherits the
-    // project's `use`, so `browser.newContext()` on its own arrives carrying HaihaiSESSID and
-    // walks straight into the tenant — measured, after this assertion first passed for the wrong
-    // reason.
+    // The storage state has to be answered for, one way or the other. A context made inside the
+    // runner inherits the project's `use`, so `browser.newContext({ ignoreHTTPSErrors: true })`
+    // walks straight into the tenant as TTAccount02 — which is how this assertion first passed
+    // for the wrong reason. Passing `undefined` is enough to opt out; this spells it out because
+    // the difference between the two is worth being unable to miss.
+    //
+    // Cookies are no help in telling them apart: the server hands a HaihaiSESSID to a visitor who
+    // has never logged in, so its presence says nothing. Reaching the admin UI is the signal.
     const anonymous = await browser.newContext({
       ignoreHTTPSErrors: true,
       storageState: { cookies: [], origins: [] },
