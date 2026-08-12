@@ -57,7 +57,10 @@ export default defineConfig<TestOptions>({
     // Every browser project shares one tenant session, and the app keeps its double-submit token
     // (Ethna's `uniqid`) in that session. Concurrent tabs overwrite each other's token, so posts
     // start coming back as the login screen and failures land on whichever test was unlucky.
-    // Measured on the full suite: 6 workers gave 16 failures, 1 worker gave 33 passes.
+    // Measured when the suite was 33 tests: 6 workers gave 16 failures, 1 worker gave 33 passes.
+    // The suite is 66 chromium tests now; the ratio was never re-measured, and re-measuring it
+    // costs a deliberately broken run on a shared tenant. The reason above is what holds, not
+    // the numbers.
     //
     // Raising this needs one login per worker, which needs more tenant accounts than we have.
     {

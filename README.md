@@ -2,8 +2,10 @@
 
 End-to-end tests for RMM (配配メール), built on Playwright and TypeScript.
 
-The target is the **重要機能テスト第7版** suite — 19 modules, 736 cases currently run by hand. This
-repo automates the full-app path: real login, real admin screens, real data.
+The target is the **重要機能テスト第7版** suite — 19 modules, run by hand. The team quotes 736 cases;
+counting the sheet directly on 2026-08-12 gave 650 behaviour rows, so treat that figure as a scale
+rather than a denominator (see `tests/COVERAGE.md`). This repo automates the full-app path: real
+login, real admin screens, real data.
 
 ## What already exists elsewhere
 

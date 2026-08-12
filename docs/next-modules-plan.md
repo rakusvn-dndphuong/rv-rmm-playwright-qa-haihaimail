@@ -4,6 +4,11 @@ Read of the eight manual modules that are not yet automated, taken from
 `重要機能テスト第7版 v10.4` rows 217-860. Written before any of them was attempted, so treat the
 step numbers as the plan's source and the screen names as unverified until a spec opens them.
 
+> **This file does not cover every module.** It was written from rows 217-860, which leaves out
+> modules 3 (rows 209-216), 6 (278-281), 14 (479-486) and 16 (524-549) — all four found on
+> 2026-08-12 by reading column A of the sheet rather than a file derived from it. `docs/feature_list.json`
+> has all 19; this one is the deep read of eight.
+
 Three things decide whether a module can move into this repo at all.
 
 **Does it need a delivered mail?** Reading a real inbox is the wall. The suite can drive the wizard

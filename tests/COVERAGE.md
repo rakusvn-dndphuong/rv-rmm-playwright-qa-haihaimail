@@ -1,7 +1,15 @@
 # Coverage against 重要機能テスト第7版 v10.4
 
 Source of truth: Google Sheet `1bQx7Cb_jed5GZnZ23HK2PeAcgFit3cEVeL-4OBcA3Ug`, tab
-`Important function test 7th version`. 19 modules, 736 cases run manually today.
+`Important function test 7th version` — the tab **without** a version suffix; six older tabs share
+that prefix (`_v8.4` through `_v10.3`) and match it on a fuzzy search. 19 modules, and 736 cases as
+the team quotes it; a direct count on 2026-08-12 gave 650 behaviour rows and 81 numbered items, so
+736 is a scale rather than a denominator.
+
+Read straight from column A on 2026-08-12, the module headers are numbered **0-19 with no 9** — the
+sheet skips that number, the same way it skips 「Test item No.2」 inside module 2. Until that date
+this file listed only the modules someone had already touched, so 3, 6, 14 and 16 were absent
+entirely; they are in the Not automated table below now, with what blocks each one.
 
 Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 
@@ -46,6 +54,10 @@ to undo the write. It goes as far as it can without leaving a mark:
 | Manual case                                                                      | Why not                                                                                                                                                                                                                                                  |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0.事前準備 #6/#7 Register customers into copy-source group/plan                  | Writes into groups the manual suite shares; needs an agreed way to undo it first                                                                                                                                                                         |
+| 3. 顧客レコード登録 (Step) — rows 209-216                                        | Three registration paths into 重要機能テストプラン１, a plan the manual suite shares. The kara mail path also needs an outbound mailbox                                                                                                                  |
+| 6. A／B test mail（登録） — rows 278-281                                          | CSV bulk into 【A/Bテスト】重要機能テストグループ１, shared; and the sheet asks for a personal address in the CSV so a human can read what arrives                                                                                                        |
+| 14. 特殊メールアドレスの登録・削除 — rows 479-486                                | The group it names, 【特殊メールアドレス配信】重要機能テストグループ, **is not on the tenant** — measured 2026-08-12, 配信グループ has 4 rows and none is it. Worth asking whoever maintains the manual suite before anything is created                |
+| 16. 添付ファイルの STORAGE 方式 — rows 524-549                                    | Every variant goes through 配信確定 and then reads the delivered mail for the ##__file_1__## link                                                                                                                                                        |
 | 1.顧客登録 #3 Kara mail                                                          | Registration by sending an empty mail. The suite has no way to send mail from a test                                                                                                                                                                     |
 | 2. Group mail — everything after 一時保存                                        | STEP2-4, 配信予約, メモリー配信, 配信禁止時間帯 and the post-send checks. Sending delivers to inboxes the team reads by hand, so this needs a dedicated test group with disposable addresses before it can be automated                                  |
 | 4. Step mail — the scenario, and everything after it                             | Writing a scenario means writing a mail body; turning the plan on means it starts sending on its own schedule to whoever is in its list. Neither belongs in a suite that cannot read the result                                                          |
