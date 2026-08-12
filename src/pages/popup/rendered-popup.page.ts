@@ -48,9 +48,24 @@ export class RenderedPopup {
     this.imageLink = this.frame.locator('a.inquiry-popup-image__link');
   }
 
-  /** Waits for the client to mount a popup and show it. */
+  /**
+   * Waits for the client to mount a popup and show it.
+   *
+   * Also insists there is only one. Every locator on this class goes through `activeWrapper`
+   * without an `nth`, so a second popup matching the same URL turns them all into strict-mode
+   * violations — two paragraphs of `srcdoc` and no hint of the cause. The cause is always the
+   * same: a published popup left behind by a run whose teardown did not get to finish.
+   */
   async waitForDisplay(): Promise<void> {
     await this.container.waitFor({ state: 'attached', timeout: 30_000 });
     await this.activeWrapper.first().waitFor({ state: 'visible', timeout: 30_000 });
+
+    const showing = await this.activeWrapper.count();
+    if (showing > 1) {
+      throw new Error(
+        `${showing} popups are showing on this page and only one of them is this test's. ` +
+          'Delete the leftovers from ポップアップ一覧 before running again.',
+      );
+    }
   }
 }
