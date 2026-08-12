@@ -114,10 +114,15 @@ Chromium is reused as-is.
 - **The public inquiry form is a separate origin** — same host, port 8002, no login, and its
   fields live inside an `<iframe srcdoc>` running Vue. Nothing there is reachable from the top
   document.
-- **Every refusal is an HTTP 200.** A dead session and a misspelt action both come back as a
-  perfectly ordinary page, so the first thing that notices is a locator finding nothing, several
-  steps later. `BasePage` checks each navigation and names which of the two happened; the
-  signatures it keys on are in `assertLanded`, measured against the live tenant.
+- **Every refusal is an HTTP 200.** A dead session, a misspelt action, and the app deciding you
+  are hammering it all come back as a perfectly ordinary page, so the first thing that notices is
+  a locator finding nothing, several steps later. `BasePage` checks each navigation and names
+  which of the three happened; the signatures it keys on are in `assertLanded`, measured against
+  the live tenant.
+- **The app rate-limits.** Run the whole suite and it will eventually answer
+  「問題が発生したようです。」 — its own examples include 「短期間に多くのアクセスをした」. A read
+  waits once and asks again; a submit does not, because sending it twice is how you get two of
+  whatever it created. If a run reports the block, give the tenant a few minutes.
 
 ## What this suite will not do
 
