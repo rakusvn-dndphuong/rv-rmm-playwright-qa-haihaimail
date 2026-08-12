@@ -139,4 +139,7 @@ the measurement itself needs a hosted page and four browsers, and the sheet says
 - **A calendar account we control** — module 19 from step 10.
 - **A hosted page and four browsers** — module 11, conversion measurement.
 - **Patience, or a way to force the aggregation** — every batched counter: フォーム表示回数,
-  リアクション数, Webページ表示数.
+  リアクション数, Webページ表示数, 来訪回数. Four features, four counters, one behaviour. The sheet
+  admits the delay in exactly one place (row 572, five minutes for the form), which means the manual
+  run is guessing at the other three. Asking dev for the aggregation interval, and whether it can be
+  forced, would open a whole class of assertions for both runs.

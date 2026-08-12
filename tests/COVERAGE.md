@@ -29,6 +29,7 @@ Per-feature detail lives next to the specs in `<Feature>.csv-coverage.md`.
 | 8. MA — 来訪タグ registration          | `ma/VisitTagLifecycle.flow.spec.ts`                 | Tag registered through the modal, lands with 来訪回数 0, then deleted                                  |
 | (framework health)                     | `smoke/ScreenHealth.smoke.spec.ts`                  | All twelve top-level screens render behind the session                                                 |
 | (module structure)                     | `smoke/ModuleStructure.smoke.spec.ts`               | Columns and tabs of ステップメール, 日程調整, ポップアップ, スポット配信, クーポン, レポート, 配信履歴 |
+| (framework health)                     | `smoke/SessionGuard.smoke.spec.ts`                  | A dead session and a bad action produce different errors, and a good navigation stays quiet            |
 | (helpers)                              | `unit/csv.spec.ts`                                  | CSV parsing and escaping, no browser needed                                                            |
 
 ### Partly covered — read and confirm, stop before writing

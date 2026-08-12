@@ -114,6 +114,10 @@ Chromium is reused as-is.
 - **The public inquiry form is a separate origin** — same host, port 8002, no login, and its
   fields live inside an `<iframe srcdoc>` running Vue. Nothing there is reachable from the top
   document.
+- **Every refusal is an HTTP 200.** A dead session and a misspelt action both come back as a
+  perfectly ordinary page, so the first thing that notices is a locator finding nothing, several
+  steps later. `BasePage` checks each navigation and names which of the two happened; the
+  signatures it keys on are in `assertLanded`, measured against the live tenant.
 
 ## What this suite will not do
 
