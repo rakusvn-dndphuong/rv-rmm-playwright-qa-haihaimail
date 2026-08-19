@@ -10,6 +10,11 @@ export const DELIVERY_LIST_TIMING = {
 
 export type DeliveryListTiming = (typeof DELIVERY_LIST_TIMING)[keyof typeof DELIVERY_LIST_TIMING];
 
+/** Every part of 配信禁止時間帯 reads `-1` while the window is unset. */
+export const BAN_TIME_UNSET = '-1';
+
+export type BanDeliveryWindow = { startHour: string; startMinute: string; endHour: string; endMinute: string };
+
 /**
  * 基本設定 (`action=EditBasicSetting`) — system settings for the tenant.
  *
@@ -21,12 +26,20 @@ export class BasicSettingPage extends BasePage {
   /** Required field, re-validated on every save even when nothing about it changed. */
   readonly notificationMailAddress: Locator;
   readonly apiToken: Locator;
+  readonly banStartHour: Locator;
+  readonly banStartMinute: Locator;
+  readonly banEndHour: Locator;
+  readonly banEndMinute: Locator;
 
   constructor(page: Page) {
     super(page);
     this.saveButton = page.getByRole('button', { name: '変更' });
     this.notificationMailAddress = page.locator('#admin_mailaddr');
     this.apiToken = page.locator('#api_token_txt');
+    this.banStartHour = page.locator('#banDeliverStimeH');
+    this.banStartMinute = page.locator('#banDeliverStimeM');
+    this.banEndHour = page.locator('#banDeliverEtimeH');
+    this.banEndMinute = page.locator('#banDeliverEtimeM');
   }
 
   async goto(): Promise<void> {
@@ -66,5 +79,21 @@ export class BasicSettingPage extends BasePage {
   /** Saves the whole form. One click is one write — there is nothing to confirm afterwards. */
   async save(): Promise<void> {
     await this.clickThroughDialogs(this.saveButton);
+  }
+
+  async banDeliveryWindow(): Promise<BanDeliveryWindow> {
+    return {
+      startHour: await this.banStartHour.inputValue(),
+      startMinute: await this.banStartMinute.inputValue(),
+      endHour: await this.banEndHour.inputValue(),
+      endMinute: await this.banEndMinute.inputValue(),
+    };
+  }
+
+  async setBanDeliveryWindow(window: BanDeliveryWindow): Promise<void> {
+    await this.banStartHour.selectOption(window.startHour);
+    await this.banStartMinute.selectOption(window.startMinute);
+    await this.banEndHour.selectOption(window.endHour);
+    await this.banEndMinute.selectOption(window.endMinute);
   }
 }

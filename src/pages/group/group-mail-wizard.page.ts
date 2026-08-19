@@ -36,8 +36,12 @@ export const DELIVERY_LANGUAGE = {
  * 「一時保存して閉じる」. Every move through this wizard saves a draft, so a test that walks it
  * leaves a 一時保存中 mail behind and has to clean up after itself.
  *
- * This page object stops at draft creation on purpose. Sending would deliver real mail to the
- * addresses in the delivery list, which are real inboxes the team also uses by hand.
+ * Sending is modelled but committing it is the caller's decision: `confirmSend` delivers real mail
+ * to whatever is in the delivery list. Only ever point it at a group the spec built itself.
+ *
+ * STEP3 and STEP4 selectors come from `haihai-dev` templates at 10.4.0 rather than from a live
+ * read — the app refuses to advance a draft another session has open
+ * (「編集が中断されました。（他のユーザが編集を開始しました）」), so a probe cannot reach them.
  */
 export class GroupMailWizardPage extends BasePage {
   /** 件名, required. */
@@ -67,6 +71,26 @@ export class GroupMailWizardPage extends BasePage {
   /** Insert-code picker and the button that drops the chosen code into the body. */
   readonly insertCodeSelect: Locator;
   readonly insertCodeButton: Locator;
+
+  /** STEP2 メール内容確認 — present only on that step, so it is what proves the move landed. */
+  readonly testDeliveryButton: Locator;
+
+  /** STEP3 配信リストの作成. */
+  readonly buildListNextButton: Locator;
+  /** 配信数： N 件 — the recipient count, and the one number on this wizard worth asserting. */
+  readonly deliveryCountValue: Locator;
+
+  /** STEP4 配信方法の選択. */
+  readonly immediateRadio: Locator;
+  readonly scheduleRadio: Locator;
+  readonly scheduleYear: Locator;
+  readonly scheduleMonth: Locator;
+  readonly scheduleDay: Locator;
+  readonly scheduleHour: Locator;
+  readonly scheduleMinute: Locator;
+  /** 配信禁止時間帯 — a static notice, not a guard: it does not block a time inside the window. */
+  readonly banTimeNotice: Locator;
+  readonly sendButton: Locator;
 
   /**
    * The 「メール形式の選択」 dialog that opens on top of STEP1.
@@ -105,6 +129,20 @@ export class GroupMailWizardPage extends BasePage {
 
     this.insertCodeSelect = page.locator('#wordSelect');
     this.insertCodeButton = page.locator('#wordSelect_btn');
+
+    this.testDeliveryButton = page.locator('#btn_send_test_mail');
+    this.buildListNextButton = page.locator('#btnNext');
+    this.deliveryCountValue = page.locator('span.fw-fs30');
+
+    this.immediateRadio = page.locator('#btypeNow');
+    this.scheduleRadio = page.locator('#btypeSchedule');
+    this.scheduleYear = page.locator('#bYear');
+    this.scheduleMonth = page.locator('#bMon');
+    this.scheduleDay = page.locator('#bDay');
+    this.scheduleHour = page.locator('#bHour');
+    this.scheduleMinute = page.locator('#bMin');
+    this.banTimeNotice = page.getByText(/配信禁止時間帯/);
+    this.sendButton = page.locator('#btnSendMail');
   }
 
   async goto(gid: number): Promise<void> {
@@ -169,5 +207,42 @@ export class GroupMailWizardPage extends BasePage {
   /** Saves and moves to STEP2 (メール内容確認). */
   async saveDraftAndContinue(): Promise<void> {
     await this.clickThroughDialogs(this.saveAndNextButton);
+    await this.testDeliveryButton.waitFor({ state: 'visible' });
+  }
+
+  /** STEP2 → STEP3. The button carries the same id as STEP1's but is labelled just 次へ. */
+  async confirmContentAndContinue(): Promise<void> {
+    await this.clickThroughDialogs(this.saveAndNextButton);
+    await this.buildListNextButton.waitFor({ state: 'visible' });
+  }
+
+  /** Recipients STEP3 says the mail would go to. */
+  async deliveryCount(): Promise<number> {
+    return Number((await this.deliveryCountValue.innerText()).replace(/[^0-9]/g, ''));
+  }
+
+  /** STEP3 → STEP4, taking the delivery list as it stands. */
+  async buildListAndContinue(): Promise<void> {
+    await this.clickThroughDialogs(this.buildListNextButton);
+    await this.sendButton.waitFor({ state: 'visible' });
+  }
+
+  async chooseImmediate(): Promise<void> {
+    await this.immediateRadio.check();
+  }
+
+  async chooseSchedule(at: Date): Promise<void> {
+    await this.scheduleRadio.check();
+    await this.scheduleYear.selectOption(String(at.getFullYear()));
+    await this.scheduleMonth.selectOption(String(at.getMonth() + 1));
+    await this.scheduleDay.selectOption(String(at.getDate()));
+    await this.scheduleHour.selectOption(String(at.getHours()));
+    await this.scheduleMinute.selectOption(String(at.getMinutes()));
+  }
+
+  /** 配信確定 — commits. Sends immediately, or books the schedule chosen above. */
+  async confirmSend(): Promise<void> {
+    await this.clickThroughDialogs(this.sendButton);
+    await this.sendButton.waitFor({ state: 'detached' });
   }
 }

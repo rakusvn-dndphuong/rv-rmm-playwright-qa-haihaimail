@@ -18,6 +18,7 @@ import { BackNumberSettingPage } from '@pages/group/back-number-setting.page';
 import { DeliveryListCopyPage } from '@pages/group/delivery-list-copy.page';
 import { GroupCustomerListPage } from '@pages/group/group-customer-list.page';
 import { GroupEditPage } from '@pages/group/group-edit.page';
+import { GroupMailDetailPage } from '@pages/group/group-mail-detail.page';
 import { GroupMailListPage } from '@pages/group/group-mail-list.page';
 import { GroupMailWizardPage } from '@pages/group/group-mail-wizard.page';
 import { KaraMailSettingPage } from '@pages/group/kara-mail-setting.page';
@@ -63,6 +64,7 @@ type PageFixtures = {
   deliveryListCopy: DeliveryListCopyPage;
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
+  groupMailDetail: GroupMailDetailPage;
   abTestList: AbTestListPage;
   karaMailSetting: KaraMailSettingPage;
   customerStatusList: CustomerStatusListPage;
@@ -189,6 +191,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   groupMailList: async ({ page }, use) => {
     await use(new GroupMailListPage(page));
+  },
+
+  groupMailDetail: async ({ page }, use) => {
+    await use(new GroupMailDetailPage(page));
   },
 
   abTestList: async ({ page }, use) => {

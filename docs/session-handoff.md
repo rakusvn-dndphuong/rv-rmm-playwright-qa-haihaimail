@@ -301,13 +301,49 @@ Tenant is at baseline at session close: 配信グループ 4 · フォーム 2 �
 ステップメールプラン 4 · 来訪タグ 1 · 顧客レコード 17 (no `e2e_`, no `rvtest04`) · 一時保存メール 4.
 `CsvReportList` at 29 rows of history.
 
+## Module 2 is past 一時保存 (2026-08-19)
+
+Three specs, each passed twice, and the full suite went **89 passed / 0 failed** afterwards — the
+first clean full run of the day.
+
+- `GroupMailSchedule` — builds its own group, imports one address, walks STEP2 → STEP3 (asserting
+  `配信数： 1 件`) → STEP4, schedules a week out, then 配信中止 returns the mail to 一時保存中.
+- `GroupMailBanTime` — sets 配信禁止時間帯 on 基本設定, reads it back on STEP4 as a notice, restores
+  the tenant value in a `finally`.
+- `GroupMailSend` — **commits a real send.** Its group holds one member, the POP3 box the suite
+  reads, and the mail is read back by subject and body. 26s end to end, from empty group to a
+  delivered message.
+
+Four things measured on the way, none of which were guessable:
+
+1. **配信中止 is `action=TempstoreMailExecute`**, reached from `action=ViewGroupMail`, not from the
+   list. Plain JS confirm. It returns the mail to 一時保存中 rather than deleting it. The
+   `StopGroupMailMail` action named in haihai-dev's own skill docs **does not exist** at 10.4.0 —
+   one search hit, in that doc.
+2. **Deleting a group takes its mails with it**, warning included:
+   `※配信中・配信待ちのメールも削除されます。` That is what makes the whole design reversible.
+3. **配信禁止時間帯 selects want `09`, not `9`**, and minutes only in tens — 00/10/20/30/40/50.
+4. **Mail status codes**: `0` 一時保存中 · `1` 配信待ち · `2` 配信中 · `3` 配信完了 · `4` 一時停止中 ·
+   `5` キャンセル. A mail at `2` can be neither cancelled nor deleted, which is the one state a
+   teardown could get stuck behind.
+
+**The failure worth remembering.** The first run of `GroupMailSchedule` failed at "mail is not in
+配信メール一覧", and the wizard had silently not advanced: each step clicked and moved on without
+waiting for the next screen. Every STEP method now waits for an element that only the following step
+carries (`#btn_send_test_mail`, `#btnNext`, `#btnSendMail`), and `confirmSend` waits for the send
+button to detach. Nothing else changed, and it went green. A wizard whose steps share `#btn_next`
+gives no other signal that a click did anything.
+
+Still open in module 2: **メモリー配信** — `is_memory_send` renders only for an HTML mail with the
+feature enabled, and whether this tenant has it on is unmeasured. Entered as `M2-memory`.
+
 ## Next best step
 
-1. Six mail-dependent items are now unblocked by tooling and need specs written: M2-send,
-   M4-scenario, M7-ab, M12-follow, M16-attachment, M17-mails. Each still has its own second
-   obstacle — M2-send wants a group with disposable addresses, M4-scenario turns on a plan that
-   sends on a schedule — so read `blockedReason` before picking one. M15-data stays blocked: it
-   needs a mail that was **opened**, which POP3 does not do.
+1. M2-send is done. The same shape — own group, one readable recipient, commit, read the mail —
+   now applies to `M16-attachment` (the ##**file_1**## link in a delivered mail) and `M12-follow`.
+   `M16-attachment` is the better next one: it reuses this exact flow plus an upload, where
+   `M4-scenario` still has to deal with a plan that sends on its own schedule. M15-data stays
+   blocked; it needs a mail that was **opened**, which POP3 does not do.
 2. Ask Phương or Thúy whether 空メール設定（解除）is meant to be configured on gid=1. If it is, `M5-cancel`
    becomes one spec against the mechanism that already works.
 3. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,

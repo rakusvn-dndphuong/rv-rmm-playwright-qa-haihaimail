@@ -112,12 +112,20 @@
     },
     {
       "id": "M2-send",
-      "behavior": "2. Group mail — STEP2-4, 配信予約, メモリー配信, 配信禁止時間帯 and the post-send checks",
+      "behavior": "2. Group mail — STEP2-4, 配信予約 with 配信中止, 配信禁止時間帯, and 即時配信 through to the delivered mail",
+      "verification": "npx playwright test tests/group/GroupMailSchedule.flow.spec.ts tests/group/GroupMailBanTime.flow.spec.ts tests/group/GroupMailSend.flow.spec.ts --project=chromium",
+      "state": "passing",
+      "evidence": "uncommitted — 3 specs, each passed twice; the send lands in rvtest04@wbmail01.tk.domain and is read back",
+      "testedAt": "2026-08-19"
+    },
+    {
+      "id": "M2-memory",
+      "behavior": "2. Group mail — メモリー配信",
       "verification": "not yet written",
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Sending delivers to inboxes people read by hand; needs a dedicated test group with disposable addresses Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
+      "blockedReason": "The is_memory_send checkbox renders only for an HTML mail and only when the feature is enabled for the tenant. Whether TTAccount02 has it enabled is unmeasured — the STEP4 template gates it, and no spec has reached STEP4 with an HTML mail yet."
     },
     {
       "id": "M3-step-register",
@@ -143,7 +151,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Turning a plan on starts sending on its own schedule to whoever is in its list, and the result can only be read in a mailbox Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
+      "blockedReason": "Turning a plan on starts sending on its own schedule to whoever is in its list, and the result can only be read in a mailbox. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
     },
     {
       "id": "M5-status",
@@ -187,7 +195,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "STEP4 commits a real send; every step from 10 on reads an inbox Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
+      "blockedReason": "STEP4 commits a real send; every step from 10 on reads an inbox. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
     },
     {
       "id": "M8-tag",
@@ -222,7 +230,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "The whole module is send-then-check-what-arrived Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
+      "blockedReason": "The whole module is send-then-check-what-arrived. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
     },
     {
       "id": "M13-csvapi",
@@ -265,7 +273,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Every variant ends at 配信確定 and then reads the delivered mail. Same mailbox blocker as M2-send Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
+      "blockedReason": "Every variant ends at 配信確定 and then reads the delivered mail. Same mailbox blocker as M2-send. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
     },
     {
       "id": "M17-form",
@@ -282,7 +290,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Both mails are only observable as a delivered mail; 表示回数 carries a five-minute lag the sheet states at row 572 Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
+      "blockedReason": "Both mails are only observable as a delivered mail; 表示回数 carries a five-minute lag the sheet states at row 572. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
     },
     {
       "id": "M18-admin",
