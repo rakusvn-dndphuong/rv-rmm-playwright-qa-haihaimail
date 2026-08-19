@@ -6,9 +6,13 @@ not before.
 ## Overview
 
 End-to-end suite for **RMM (配配メール)**, automating the manual suite `重要機能テスト第7版 v10.4`
-— 19 modules, run by hand today. The tenant is `TTAccount02` on a shared test host. The figure of
-736 cases is quoted from the team; counting the sheet on 2026-08-12 gave 650 rows carrying a
-behaviour and 81 numbered items, so treat 736 as a scale, not as a denominator for coverage.
+— 19 modules, run by hand today. The tenant is `TTAccount02` on a shared test host.
+
+**The sheet holds 776 cases.** A case is a row carrying an expected result in column F, and the
+sheet counts them the same way: `I3` is `=countif(H3:H870,"ok")` and returns 776 against the same
+set of rows, one for one. Use 776 as the denominator. The 736 the team quotes matches nothing
+measurable, and the 650 recorded here until 2026-08-18 was a count of column D — the step column,
+not the case column.
 
 Coverage is not the goal by itself. A case moves here when automating it says something a manual
 run cannot say faster; the rest stays manual, with the reason written down.

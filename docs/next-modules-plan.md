@@ -4,10 +4,53 @@ Read of the eight manual modules that are not yet automated, taken from
 `重要機能テスト第7版 v10.4` rows 217-860. Written before any of them was attempted, so treat the
 step numbers as the plan's source and the screen names as unverified until a spec opens them.
 
+> The grid runs to row 872, but rows 861-872 carry nothing — no expected result, no step. The last
+> case in the sheet is at row **860**, which is where this file already stopped.
+
 > **This file does not cover every module.** It was written from rows 217-860, which leaves out
 > modules 3 (rows 209-216), 6 (278-281), 14 (479-486) and 16 (524-549) — all four found on
 > 2026-08-12 by reading column A of the sheet rather than a file derived from it. `docs/feature_list.json`
 > has all 19; this one is the deep read of eight.
+
+## The module map, measured
+
+Rebuilt from the grid on 2026-08-18 rather than from any file derived from it. **`cases` counts rows
+carrying an expected result in column F, and that is the sheet's own unit** — `items` counts the
+numbered cases in column A, `steps` the rows carrying a behaviour in column D.
+
+The totals matter because two of them have been quoted wrongly. 776 cases, 81 items, 650 steps. The
+sheet computes its own denominator in `I3`: `=countif(H3:H870,"ok")` returns **776**, and the set of
+rows it counts is the same set, row for row — 776 rows have both an expected result and an OK, with
+none on either side alone. So 776 is the number of cases in this sheet, every one of them run and
+passing, 0 NG.
+
+The 650 that `CLAUDE.md` and `tests/COVERAGE.md` quote is a count of column D, the step column. 736
+is the team's figure and matches neither.
+
+| Rows    | Module                                                       | cases | items | steps |
+| ------- | ------------------------------------------------------------ | ----: | ----: | ----: |
+| 3-23    | ０．Chuẩn bị trước                                           |    12 |     8 |    17 |
+| 24-40   | １．Quản lý customer record Đăng ký (Group)                  |    15 |     5 |    15 |
+| 41-208  | ２．Gửi mail (Group Mail)                                    |   154 |    13 |   120 |
+| 209-216 | ３．Quản lý customer record Đăng ký (Step)                   |     7 |     3 |     7 |
+| 217-242 | 4．Gửi Step Mail                                             |    25 |     5 |    21 |
+| 243-277 | 5．Quản lý customer record Thay đổi Status                   |    32 |     6 |    34 |
+| 278-281 | 6. A／B test mail（Đăng ký)                                  |     3 |     1 |     3 |
+| 282-331 | 7．A／B test mail                                            |    49 |     2 |    31 |
+| 332-364 | 8．Chức năng MA（Đăng ký dữ liệu cơ bản）                    |    32 |     7 |    32 |
+| 365-395 | 10．MA function (operation check) new visit tag              |    21 |     4 |    25 |
+| 396-418 | 11. Đo lường CV                                              |     8 |     1 |    17 |
+| 419-443 | 12. Follow mail                                              |    19 |     4 |    15 |
+| 444-478 | 13. Quản lý customer record (Đăng ký vào customer database)  |    25 |     7 |    26 |
+| 479-486 | 14. Đăng ký, xóa mail address đặc biệt                       |     6 |     2 |     6 |
+| 487-523 | 15. Liên kết API                                             |    36 |     6 |    30 |
+| 524-549 | 16. Upload/download file attachment theo phương thức STORAGE |    24 |     1 |    18 |
+| 550-597 | 17. Quản lý inquiry form (đăng ký answer data vào form)      |    47 |     2 |    33 |
+| 598-670 | 18. Quản lý popup (thực hiện reaction trên popup)            |    72 |     2 |    48 |
+| 671-860 | 19. Quản lý appointment form (đặt hẹn cuộc đàm phán)         |   189 |     2 |   151 |
+
+Module 19 and module 2 hold 343 of the 776 cases between them — 44% of the sheet in two modules,
+and both stop at the same wall, a delivered mail. Nine steps of module 19 are automated.
 
 Three things decide whether a module can move into this repo at all.
 
@@ -78,6 +121,18 @@ Two cautions carried over from `manual-suite-findings.md`:
 
 Item 2's switch sequence (ON→OFF→OK→ON→OFF) looks like it is probing a confirm dialog on unpublish.
 Worth confirming that reading before writing assertions around it.
+
+**Item 2's update flow did not reproduce, 2026-08-19.** The sheet has the tester press
+「ポップアップを更新」 on a published popup and answer a 「計測データのリセット」 dialog offering
+計測データをリセットする / 計測データを残す. Two probes on a popup this suite created and published
+found **no such control** — not on ポップアップ詳細, not on ポップアップの編集, where the save button
+still reads 保存. The detail screen carries two hidden anchors, `#updateHrefHidden` and
+`#nonPublicHrefHidden`, which look related but were not exercised.
+
+One more measurement from the same probe, unexplained: editing the published popup's name and
+pressing 保存 left the name unchanged. Either the save was rejected and the error was never read, or
+a published popup takes a different route entirely. Whoever picks this up should start by reading
+what the edit screen says after that save, rather than by writing a locator.
 
 ---
 
