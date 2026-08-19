@@ -268,12 +268,20 @@
     },
     {
       "id": "M16-attachment",
-      "behavior": "16. Upload and download file attachment theo phương thức STORAGE — group mail with an attachment, text and HTML, through 配信確定 and the ##__file_1__## link in what arrives (sheet rows 524-549)",
+      "behavior": "16. 添付ファイル under the STORAGE method — attach at STEP1, the ##__file_1__## code, and the substituted download URL in the delivered mail (sheet rows 543-578)",
+      "verification": "npx playwright test tests/group/GroupMailAttachment.flow.spec.ts --project=chromium",
+      "state": "passing",
+      "evidence": "uncommitted — passed twice; the delivered body carries an https .../attachment/ URL and the download URL is disabled in cleanup",
+      "testedAt": "2026-08-19"
+    },
+    {
+      "id": "M16-download",
+      "behavior": "16. 添付ファイル — actually downloading the file from the delivered URL, and the HTML-mail variant",
       "verification": "not yet written",
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Every variant ends at 配信確定 and then reads the delivered mail. Same mailbox blocker as M2-send. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
+      "blockedReason": "The spec asserts the URL shape but never fetches it. Doing so needs a request that carries no tenant session, and the download counter it would move is batched on a 30-minute lag the sheet states at row 566. The HTML variant (rows 567-578) additionally needs the responsive editor iframe, which no spec types into yet."
     },
     {
       "id": "M17-form",

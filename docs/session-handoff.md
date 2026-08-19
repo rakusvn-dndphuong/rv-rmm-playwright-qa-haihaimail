@@ -337,19 +337,111 @@ gives no other signal that a click did anything.
 Still open in module 2: **メモリー配信** — `is_memory_send` renders only for an HTML mail with the
 feature enabled, and whether this tenant has it on is unmeasured. Entered as `M2-memory`.
 
+## Module 16, and a spec that was passing for the wrong reason (2026-08-19)
+
+`GroupMailAttachment` — attaches at STEP1, reads the `##__file_1__##` code out of 特殊リンク, sends,
+and finds the substituted `https://…/attachment/…` URL in the delivered body. Passed twice.
+
+**The tenant is on the STORAGE method.** `is_attachment_storage` is an account column with no
+tenant-facing screen, so the only way to know was to attach a file and see whether 特殊リンク appears.
+It does.
+
+Three things this cost, each worth not rediscovering:
+
+1. **特殊リンク is a JS dropdown (`ul.dropbutton`), not a `<select>`.** Its file entry is labelled with
+   the *file name*, and the code itself lives in the element `insText('body_att_storage_file_code_1', …)`
+   copies from. Scanning `<option>` values finds nothing, forever.
+2. **The attachment input posts the form on `change`**, so it raises the confirm pair with no click.
+   `BasePage.actThroughDialogs` now exists for exactly that; `clickThroughDialogs` delegates to it.
+3. **Deleting a group that holds a sent mail with a live attachment opens a different dialog** —
+   `hmThickBoxDialogSelectId`, asking `is_disable_dl_url` (`1` = すべて無効にする, `0` = 有効な状態で残す),
+   with `#hmThickBoxBtnSelectNextId` as its button. `#hmThickBoxBtnDeleteGroupMailId` stays hidden, so
+   the old teardown waited for a button that would never appear and left the group behind.
+   `GroupListPage.deleteGroup` handles both shapes now and always picks すべて無効にする.
+
+**What cannot be cleaned.** The uploaded file lives on a storage service, not on the tenant, and
+survives the mail and the group for 30 days. Disabling the URL is the only lever, and it is
+one-way: 「※無効にしたダウンロードURLは有効に戻せません。」 `sweep-tenant-rmm` cannot see any of it.
+Every run of this spec leaves one dead file behind. dhtanh accepted that cost on 2026-08-19.
+
+### `GroupMailBanTime` was green and proved nothing
+
+The first version set 配信禁止時間帯 to 09:00-10:30 and asserted the notice rendered. It passed. But
+the sheet (v9.2 rows 167-174) says the real behaviour is that 配信確定 **greys out** — and the run
+happened at ~17:30 JST, outside the window, so the button was never going to be blocked. A green
+test that could not have failed.
+
+Rewritten: the window now spans the whole day, so it contains whatever time the suite runs at
+regardless of the JST/local offset, and the assertion is that the send is refused. The group is
+given a recipient on purpose — 即時配信 is *also* disabled on an empty delivery list, so an empty
+group would have looked banned for the wrong reason. `GroupMailSend` is the control: it commits
+successfully with no window set.
+
+### Sheet, workbook v9.2
+
+Column I went from 90 to **110/680 (16,2%)** — 20 new marks across modules 1, 2 and 16. Row-level
+mapping and the four places deliberately left unmarked are in `docs/e2e-coverage-haihai-v10.4.md`.
+
+That file said this morning that 90 was the ceiling for this configuration. It was wrong by lunchtime:
+the first item on its own list of blockers, "a test mailbox that can be polled", turned out to need no
+environment change at all.
+
+## The suite locked a tenant-wide setting, and the cause was one `.first()`
+
+`BasicSetting.flow.spec.ts:42` failed the last two full runs with `element is not enabled` on the
+配信リストを確定するタイミング radios. Not a throttle — it reproduced.
+
+The app disables those radios when `isExistingReservedMail` is true, and says so in plain text above
+them: 「設定を変更するには、グループ配信・スポット配信の「一時保存中」「配信待ち」「承認待ち」「差し戻し」の
+メールを0件にしてください。」 The SQL behind it counts mails at `sendstatus=1`, or
+`mailstatus=0 AND phase>=3`, or `mailstatus>=6`, in any group still `enable`.
+[repo:haihaiSend/app/logic/MailLogic.class.php@10.4.0 checkExistingReservedMail]
+
+`phase>=3` is set the moment the wizard saves at STEP3. So every spec that walks to STEP4 and stops
+leaves a draft that trips the flag — and it only matters because the groups holding those drafts
+**were not deleted**. Twelve of them had accumulated.
+
+**Why teardown failed:** `deleteGroup` waited on
+`attachmentDisposalNext.or(deleteDialogConfirm).first()`. Both buttons exist in the markup on every
+delete dialog; `#hmThickBoxBtnSelectNextId` comes first in the DOM and is hidden unless the group
+holds a live attachment. `.first()` therefore picked the hidden one and waited 15s for a button that
+was never going to appear. It worked for the attachment case — the one it was written for and tested
+against — and silently failed for every ordinary group. Now filtered `:visible` **before** `first()`.
+
+Deleting the twelve groups unlocked the radios immediately, which is the measurement that closes it.
+The next full run confirmed it: `BasicSetting` green, 配信グループ back to 4, radios still enabled
+afterwards.
+
+**A second teardown loop, this one environmental.** `PopupDisplay` has two tests; the first one's
+teardown calls `action=PopupList`, and after an hour of back-to-back runs that call comes back
+`問題が発生したようです。` every time. The popup survives, the second test then sees two popups and
+fails on strict mode. Three attempts, same shape, each time with a fresh popup id. `deleteTrackedPopups`
+catches the throttle and warns rather than retrying, so nothing recovers on its own.
+
+This is not caused by anything in this branch — the run before it had `PopupDisplay` green. It is the
+cost of running the suite ~15 times in an hour. Worth fixing anyway: teardown should back off and
+retry once when it meets the throttle, the way reads already do.
+
+**Two habits this changes.** Sweep **after** the full run, not before — the sweep that reported a
+clean tenant ran before the suite that dirtied it, and reading it as "still clean afterwards" is how
+this went unnoticed. And when a locator has to match one of two things, filter on visibility inside
+the selector; `.or(...).first()` resolves by document order and will happily hand back something
+hidden.
+
 ## Next best step
 
-1. M2-send is done. The same shape — own group, one readable recipient, commit, read the mail —
-   now applies to `M16-attachment` (the ##**file_1**## link in a delivered mail) and `M12-follow`.
-   `M16-attachment` is the better next one: it reuses this exact flow plus an upload, where
-   `M4-scenario` still has to deal with a plan that sends on its own schedule. M15-data stays
-   blocked; it needs a mail that was **opened**, which POP3 does not do.
-2. Ask Phương or Thúy whether 空メール設定（解除）is meant to be configured on gid=1. If it is, `M5-cancel`
+1. `M12-follow` — the last of the six that the mailbox unblocked, and the only one left that reuses
+   the send-and-read shape without new mechanics. `M4-scenario` still has to deal with a plan that
+   sends on its own schedule; `M15-data` needs a mail that was **opened**, which POP3 does not do.
+2. Worth a pass of its own: every spec that walks the wizard shares STEP1's `#btn_next`, and the
+   `GroupMailSchedule` failure showed what that costs. Check whether any other multi-screen flow in
+   the repo advances without waiting for the next screen.
+3. Ask Phương or Thúy whether 空メール設定（解除）is meant to be configured on gid=1. If it is, `M5-cancel`
    becomes one spec against the mechanism that already works.
-3. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,
+4. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,
    and it is cheap — one screen, read-only. Three things to bring back: the action name, whether
    abandoning the wizard leaves a record, and how the responsive editor takes input.
-4. `automate-module-rmm` for module 7 STEP1→STEP3, stopping before STEP4's 確定, which commits a real
+5. `automate-module-rmm` for module 7 STEP1→STEP3, stopping before STEP4's 確定, which commits a real
    scheduled send into a shared group.
 
 Two open items from 2026-08-12, untouched, both needing a full run to verify:

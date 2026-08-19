@@ -130,11 +130,19 @@ export abstract class BasePage {
    * cause, so the listener stays attached for the whole submit rather than firing once.
    */
   protected async clickThroughDialogs(control: Locator): Promise<void> {
+    await this.actThroughDialogs(() => control.click());
+  }
+
+  /**
+   * Same guard for a submit no click triggers — the attachment input posts the form on `change`,
+   * so it raises the confirm pair without anyone pressing a button.
+   */
+  protected async actThroughDialogs(act: () => Promise<void>): Promise<void> {
     const acceptDialog = (dialog: Dialog): void => void dialog.accept();
 
     this.page.on('dialog', acceptDialog);
     try {
-      await control.click();
+      await act();
       await this.page.waitForLoadState('domcontentloaded');
       // A post is the other way this app hands back the login screen: concurrent tabs overwrite
       // each other's `uniqid`, and the submit that loses comes back unauthenticated.
