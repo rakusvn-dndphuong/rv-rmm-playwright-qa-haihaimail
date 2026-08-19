@@ -10,6 +10,9 @@ import { InquiryFormDesignPage } from '@pages/form/inquiry-form-design.page';
 import { InquiryFormDetailPage } from '@pages/form/inquiry-form-detail.page';
 import { InquiryFormEditPage } from '@pages/form/inquiry-form-edit.page';
 import { InquiryFormListPage } from '@pages/form/inquiry-form-list.page';
+import { AbTestListPage } from '@pages/group/ab-test-list.page';
+import { CustomerStatusListPage } from '@pages/group/customer-status-list.page';
+import { AbTestWizardPage } from '@pages/group/ab-test-wizard.page';
 import { BackNumberSettingPage } from '@pages/group/back-number-setting.page';
 import { DeliveryListCopyPage } from '@pages/group/delivery-list-copy.page';
 import { GroupCustomerListPage } from '@pages/group/group-customer-list.page';
@@ -58,6 +61,9 @@ type PageFixtures = {
   deliveryListCopy: DeliveryListCopyPage;
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
+  abTestList: AbTestListPage;
+  customerStatusList: CustomerStatusListPage;
+  abTestWizard: AbTestWizardPage;
   csvReportList: CsvReportListPage;
   stepMailPlanList: StepMailPlanListPage;
   stepMailPlanEdit: StepMailPlanEditPage;
@@ -176,6 +182,18 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
   groupMailList: async ({ page }, use) => {
     await use(new GroupMailListPage(page));
+  },
+
+  abTestList: async ({ page }, use) => {
+    await use(new AbTestListPage(page));
+  },
+
+  customerStatusList: async ({ page }, use) => {
+    await use(new CustomerStatusListPage(page));
+  },
+
+  abTestWizard: async ({ page }, use) => {
+    await use(new AbTestWizardPage(page));
   },
 
   csvReportList: async ({ page }, use) => {

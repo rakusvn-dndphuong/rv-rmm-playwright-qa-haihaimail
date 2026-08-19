@@ -3,18 +3,17 @@ import type { FrameLocator, Locator, Page } from '@playwright/test';
 import { BasePage } from '@pages/base.page';
 
 /**
- * Mail formats offered by the 「メール形式の選択」 dialog, keyed by the id of their radio.
- *
- * Two of them share `value="0"` and differ only by id, so the id is the only reliable handle.
- */
-/**
- * The four formats the dialog offers, by radio id.
+ * The three formats the 「メール形式の選択」 dialog offers, by the id of their radio.
  *
  * Ids rather than labels because the options are picture cards: every `<label>` in the dialog has
- * empty text, so there is nothing to match on but the id.
+ * empty text, so there is nothing to match on but the id. Two of them share `value="0"` and differ
+ * only by id, which is the other reason the id is the handle.
+ *
+ * A fourth option, `use_ai_html`, existed on 2026-08-12 and was preselected then. It is gone as of
+ * 2026-08-18 — the dialog now holds exactly these three, with `use_html_editor2` preselected.
+ * [LiveDOM:action=StartEditGroupMail, #hmTbIframehmThickBoxSelectMsg input[type=radio], 2026-08-18]
  */
 export const MAIL_FORMAT = {
-  aiHtml: 'use_ai_html',
   htmlResponsiveEditor: 'use_html_editor2',
   htmlSource: 'use_html_editor0',
   text: 'use_html_editor0_text',
@@ -46,8 +45,14 @@ export class GroupMailWizardPage extends BasePage {
   /** Fromアドレス, required. Two selects share the name; this is the single-From one. */
   readonly fromAddress: Locator;
   readonly replyToAddress: Locator;
-  /** テキスト, required for a text mail. */
+  /** テキスト, required for a text mail and used as the plain-text alternative for HTML ones. */
   readonly body: Locator;
+  /** HTML source, only on the 「HTMLメール」 format. The responsive editor uses an iframe instead. */
+  readonly htmlBody: Locator;
+  /** The responsive editor's frame. */
+  readonly htmlBodyFrame: Locator;
+  /** プリヘッダー — present on both HTML formats, absent on text. */
+  readonly preheader: Locator;
   readonly attachmentInput: Locator;
 
   /** バックナンバーへ掲載する — arrives ticked. */
@@ -86,6 +91,9 @@ export class GroupMailWizardPage extends BasePage {
     this.fromAddress = page.locator('#fromid');
     this.replyToAddress = page.locator('select[name="reply_to_id"]');
     this.body = page.locator('#body');
+    this.htmlBody = page.locator('#htmlbody');
+    this.htmlBodyFrame = page.locator('#iframe_html_body');
+    this.preheader = page.locator('#preheader');
     this.attachmentInput = page.locator('#attachmentFile');
 
     this.publishToBackNumberCheckbox = page.locator('#isbnpublic');
@@ -136,6 +144,21 @@ export class GroupMailWizardPage extends BasePage {
     await this.fromAddress.selectOption(value ?? '');
 
     await this.body.fill(body);
+  }
+
+  /**
+   * Subject, From and the HTML source. The plain-text alternative is not touched: on this format
+   * `#body` is present but hidden behind its own tab.
+   */
+  async fillHtmlSourceMail(subject: string, html: string): Promise<void> {
+    await this.subject.fill(subject);
+
+    const options = await this.fromAddress.locator('option').all();
+    const firstReal = options[1];
+    const value = await (firstReal ?? options[0])?.getAttribute('value');
+    await this.fromAddress.selectOption(value ?? '');
+
+    await this.htmlBody.fill(html);
   }
 
   /** Saves as 一時保存 and leaves the wizard. Raises a confirm plus the beforeunload prompt. */

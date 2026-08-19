@@ -4,42 +4,58 @@ import { PublicInquiryFormPage } from '@pages/form/public-inquiry-form.page';
 /**
  * Manual case 1.顧客登録 #2 — registration through a form.
  *
- * A real end-to-end pass: a visitor with no session fills the public form on port 8002, and the
- * address shows up as a customer record in the admin UI. The record is removed afterwards so the
- * tenant is left as it was found.
+ * Builds its own form rather than answering a shared one: an answer cannot be deleted, so the form
+ * is the only removable unit.
  */
+const DESIGN = {
+  agreementName: '個人情報の取り扱いについて',
+  agreementUrl: 'https://www.rakus.co.jp/',
+  submitLabel: '送信する', // [Screenshot: rendered form, src/pages/form/public-inquiry-form.page.ts:33]
+  buttonColor: '#0056b3',
+  backgroundColor: '#ffffff',
+  completionMessage: 'ご回答ありがとうございました。',
+};
+
 test.describe('inquiry form registration', () => {
   test('a visitor submitting the public form becomes a customer record', async ({
     browser,
     inquiryFormList,
     inquiryFormDetail,
+    inquiryFormEdit,
+    inquiryFormDesign,
+    inquiryForms,
     customerList,
     customerRecords,
     dataNamespace,
   }) => {
     test.slow();
 
+    const formName = `${dataNamespace}_form01`;
     const email = `${dataNamespace}_form@example.com`;
-    // Registered up front, so teardown removes the record even if the assertions below fail.
     customerRecords.track(email);
 
-    await inquiryFormList.goto();
-    const formNames = await inquiryFormList.formNames();
-    expect(formNames.length).toBeGreaterThan(0);
+    await inquiryFormEdit.gotoCreate();
+    await inquiryFormEdit.save(formName);
 
-    await inquiryFormList.openForm(formNames[0] ?? '');
+    await inquiryFormList.goto();
+    const formId = await inquiryFormList.formId(formName);
+    inquiryForms.track(formId);
+
+    await inquiryFormDesign.goto(formId);
+    await inquiryFormDesign.fillAndSave(DESIGN);
+
+    await inquiryFormDetail.goto(formId);
+    await inquiryFormDetail.publish();
+    expect(await inquiryFormDetail.status()).toBe('公開'); // [Screenshot: 状態 badge, src/pages/form/inquiry-form-list.page.ts:23]
+
     const publicUrl = await inquiryFormDetail.publicUrl();
     expect(publicUrl).toMatch(/:8002\/hai2form\/[0-9a-f-]{36}$/);
 
-    // A visitor has no session. Use a clean context so the tenant login cannot leak into the
-    // public page, and keep ignoreHTTPSErrors — port 8002 serves a self-signed cert too.
     const visitorContext = await browser.newContext({ ignoreHTTPSErrors: true, storageState: undefined });
     try {
       const publicForm = new PublicInquiryFormPage(await visitorContext.newPage());
       await publicForm.goto(publicUrl);
 
-      // Submitting is blocked until consent is given — a fill-and-click test would silently
-      // do nothing here.
       await expect(publicForm.submitButton).toBeDisabled();
 
       await publicForm.register(email);

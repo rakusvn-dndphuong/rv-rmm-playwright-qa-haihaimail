@@ -13,7 +13,7 @@ const GID = DELIVERY_GROUP.importantFunctionTest1.gid;
  * COVERAGE.md says so rather than implying it is covered.
  */
 test.describe('group mail wizard', () => {
-  test('the format dialog offers four formats and blocks the page until answered', async ({ groupMailWizard }) => {
+  test('the format dialog offers three formats and blocks the page until answered', async ({ groupMailWizard }) => {
     await groupMailWizard.goto(GID);
 
     // Radios are hidden behind card labels, so assert on the labels the user actually clicks.
@@ -21,9 +21,16 @@ test.describe('group mail wizard', () => {
       await expect(groupMailWizard.formatDialog.locator(`label[for="${format}"]`)).toBeVisible();
     }
 
-    // Which format arrives preselected is not something to pin. This spec used to assert it was
-    // HTMLメール（レスポンシブ対応エディタ）and that held until it did not; the dialog now opens on
-    // use_ai_html. What stays true is that the dialog never opens with nothing chosen.
+    // And no more than three. Without this the spec would stay green if a fourth card came back,
+    // which is exactly what happened between 2026-08-12 and 2026-08-18: use_ai_html appeared,
+    // arrived preselected, and then went away again.
+    await expect(groupMailWizard.formatDialog.locator('input[type=radio]')).toHaveCount(
+      Object.keys(MAIL_FORMAT).length,
+    );
+
+    // Which format arrives preselected is deliberately not pinned. It has changed twice already,
+    // and an assertion on it fails for a reason nobody needs to hear about. What stays true is that
+    // the dialog never opens with nothing chosen.
     await expect(groupMailWizard.formatDialog.locator('input[type=radio]:checked')).toHaveCount(1);
     await expect(groupMailWizard.deliveryLanguage).toBeVisible();
   });

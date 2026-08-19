@@ -19,6 +19,9 @@ export class InquiryFormDetailPage extends BasePage {
   readonly statusBadge: Locator;
   /** Confirm button of the ThickBox the switch raises. */
   readonly publishDialogConfirm: Locator;
+  /** Editing a published form does not push it live; this warns until 「フォームを更新」 is pressed. */
+  readonly staleWarning: Locator;
+  readonly updateFormLink: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -27,6 +30,8 @@ export class InquiryFormDetailPage extends BasePage {
     this.publishSwitch = page.locator('a.fw-btn-inquity-form');
     this.statusBadge = page.locator('span[class*="fw-status"]').first();
     this.publishDialogConfirm = page.locator('#hmThickBoxIfAlertSettingSendMailBtnPublicFormId');
+    this.staleWarning = this.main.getByText('公開中のフォームは最新のデータに更新されていません');
+    this.updateFormLink = this.main.getByRole('link', { name: 'フォームを更新' });
   }
 
   async goto(formId: string): Promise<void> {
