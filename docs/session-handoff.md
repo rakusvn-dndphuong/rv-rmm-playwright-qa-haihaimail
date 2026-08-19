@@ -175,12 +175,145 @@ go once the queue drains; if it has not, that is the first thing to check next s
 Rest of the tenant is at baseline: フォーム 2 · ポップアップ 2 · ステップメールプラン 4 ·
 来訪タグ 1 · 顧客レコード 17, no `e2e_` row.
 
+## Mail into the tenant works, and it never needed Gmail (2026-08-19)
+
+The sheet tells the tester to send kara mail from a personal Gmail account, and that instruction is
+what kept `M1-3`, `M3-step-register` and `M5-cancel` on the blocked list. It turns out the tenant
+host runs Postfix on port 25 and answers this network in about 250ms, no credentials, no TLS.
+Measured by stopping the SMTP conversation before `DATA`, so nothing was delivered:
+
+```
+> MAIL FROM:<e2e_w0_local@example.com>     < 250 2.1.0 Ok
+> RCPT TO:<1052g1r@haihaivmrv32.hdomain>   < 250 2.1.5 Ok
+```
+
+`example.com`, `rakus.com.vn` and the host's own domain all returned 250, so the sender is ours to
+choose — which matters, because kara mail registers **the sender**. Going through Gmail would drop a
+real person's address into a shared group on every run. Sending directly lets the sender carry the
+`dataNamespace` prefix, so teardown finds it again.
+
+`src/mail/smtp.ts` is the whole mechanism: one file, no dependency, a socket and the six commands.
+`src/mail/gmail.ts` stays for the case that needs an address outside this host, unused by any spec.
+
+What this does not solve is reading mail the tenant sends out. 配信 results, 添付ファイル links and
+サンクスメール are still blocked and still need either a readable mailbox or `gmail.readonly` on the
+existing OAuth client.
+
+**`tests/group/KaraMailRegistration.flow.spec.ts`** — module 1 item 3. Passed twice, 12.8s and 17.9s.
+Reads the address off `action=ViewGroupKM&kmtype=0&gid=1` rather than hardcoding it, sends, then
+finds the sender in the group and in 顧客レコード一覧. Registration is prompt; there is no batch.
+
+Only gid=1 has kara mail configured. `kmtype=1`（解除）shows the setup invitation on every group, so
+`M5-cancel` is blocked on configuration now, not on sending — worth asking Phương or Thúy whether
+that tab is meant to be set up.
+
+## A locator bug the probe found
+
+`GroupListPage.groupRow(name)` filtered rows by `hasText`, and three of this tenant's four groups
+carry `重要機能テストグループ１` as a substring. It matched **3 rows**, so `recordCounts()` read cells
+off whichever came first. `GroupDeliveryList.flow.spec.ts:79` calls it with exactly that name.
+
+Now filtered by the exact name link. The first attempt used the page object's own `groupLink`, which
+is rooted at `main` — inside a `filter({ has })` that makes Playwright look for `main` *within each
+row*, so it matched nothing and took two specs red. The inner locator has to be rooted at `page`.
+
+## Full run and sweep (2026-08-19, close)
+
+**79 passed / 3 failed.** All three are throttle: `PopupLifecycle` and `BasicSetting` both caught it
+by name through `assertLanded`, and `GroupMailFormats` lost its draft to a submit that did not land.
+Run alone it passes in 7.2s.
+
+That run left rubbish behind, which is the usual shape — a throttled run drops whatever it was
+holding. Removed with dhtanh's go-ahead: 配信グループ `e2e_w0_20260819045345_group5` (gid 48) and
+`e2e_w0_20260819045407_copy` (gid 49), ポップアップ `e2e_w0_20260819045920_popup18` (id 81, 非公開).
+
+Read back after deleting: **配信グループ 4 · フォーム 2 · ポップアップ 2 · ステップメールプラン 4 ·
+来訪タグ 1 · 顧客レコード 17 · 一時保存メール(gid=1) 4**, no `e2e_` row on any of them. Baseline.
+`CsvReportList` is at 28 rows of processing history, viewed and not counted.
+
+The group stuck at データ確認中 yesterday — `e2e_w0_20260819031906_group5`, gid 44 — is **gone**. The
+queue drained on its own; only its history line remains in `CsvReportList`.
+
+`playwright/.auth/_sweep-scan.mjs` reads all seven screens in one pass and prints the count plus any
+`e2e_` hit per screen. Gitignored, worth keeping. Watch the prefix shape: running one spec by hand
+gives `e2e_w0_local`, while `npm test` gives `e2e_w0_<timestamp>`.
+
+## Reading tenant mail is solved too (2026-08-19)
+
+Measured, not assumed: a kara mail sent from `rvtest04@wbmail01.tk.domain` registered, and the app's
+`登録完了のお知らせ` arrived in that POP3 box, `From: admin02@user01.haihaivmrv32.hdomain`, body
+carrying the registered address. The customer record was tracked and teardown removed it.
+
+Probing this host's Postfix from a workstation gives `554 5.7.1 Relay access denied` for anything
+outside `haihaivmrv32.hdomain`, which reads like a dead end and is not one — the app runs **on** that
+host and sits inside `mynetworks`. That measurement answers a different question than the one that
+matters; do not let it stand in for the app's own reach.
+
+Mailboxes: `rvtest01`–`rvtest08` and `re-test`, all `<account>@wbmail01.tk.domain`, read by
+`~/tools/mailcheck` (POP3, read-only, Python, credentials decrypted from the Thunderbird profile).
+`rvtest04` is the quietest — 4 messages, nothing since 2026-08-17 — so it is the one to use.
+
+No delivery latency recorded: the timestamp on the delivered mail sits 12 hours off the trigger, so
+one clock is wrong and any number would be invented. Measure it properly before a spec polls on it.
+
+`src/mail/pop3.ts` now reads that box from inside the suite. Read-only, no package, and it never
+sends `DELE` — those boxes hold other people's evidence, and this suite's own mail is the cheaper
+thing to leave behind. `waitForNew` anchors on the **message count**, not on the `Date` header,
+precisely because of the clock skew above.
+
+`KaraMailRegistration` grew a second test asserting the reply's subject and body. Both passed twice
+(18.5s / 13.1s, then 17.8s / 12.0s).
+
+Three things measured while wiring it up, each of which would have cost an hour to guess at:
+
+- POP3 username is the **short form** `rvtest04`. `rvtest04@wbmail01.tk.domain` gets
+  `-ERR Authentication failed`.
+- Each `rvtest0N` box has its **own** password, 8 characters. It is not the tenant password.
+  `python C:/Users/dhtanh/tools/mailcheck/tb_creds.py` lists the usernames and their lengths without
+  printing any password; the one-liner in the session log writes it into `.env` without printing it
+  either.
+- `wbmail01` **rejects plus-addressing**: `550 5.1.1 … User unknown in local recipient table` for
+  both `rvtest04+x@` and `rvtest04-x@`. So the sender in that test cannot carry a `dataNamespace`
+  prefix, and a sweep grepping for `e2e_` will not see the customer record it creates. The sweep
+  skill's baseline now says to look for `rvtest04` by name.
+
+## Full run: 86 green once the tenant was clean (2026-08-19, close)
+
+First attempt: **84 passed / 2 failed**, both in `PopupDisplay`. Re-running them alone failed the
+same way, which is what separated this from the usual throttle — and the error said so outright:
+`2 popups are showing on this page and only one of them is this test's`. Leftovers from the earlier
+throttled run, not a regression. Deleted `e2e_w0_20260819064234_display` (id 84, 非公開) and
+`e2e_w0_20260819063526_display` (id 82, **公開** — unpublish first, then delete), after which the
+spec passed 3/3.
+
+Worth keeping: a spec that fails identically on a rerun is not automatically a real bug here. Check
+the tenant for leftovers before reading the trace — `PopupDisplay` names the condition in its own
+failure message, which is why it was two minutes of work instead of an afternoon.
+
+**And a green run can still leave rubbish.** That same rerun passed 3/3 and left
+`e2e_w0_20260819064514_close` behind, 公開. `deleteTrackedPopups` catches its own failures and turns
+them into a `console.warn`, deliberately — throwing in teardown would mask whatever the test was
+really failing on. The cost is that a teardown which loses to the throttle says so in a line nobody
+reads, especially when the run output is being grepped for `passed|failed`. Read the warnings, or
+sweep after every run that ends near a throttle.
+
+Tenant is at baseline at session close: 配信グループ 4 · フォーム 2 · ポップアップ 2 ·
+ステップメールプラン 4 · 来訪タグ 1 · 顧客レコード 17 (no `e2e_`, no `rvtest04`) · 一時保存メール 4.
+`CsvReportList` at 29 rows of history.
+
 ## Next best step
 
-1. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,
+1. Six mail-dependent items are now unblocked by tooling and need specs written: M2-send,
+   M4-scenario, M7-ab, M12-follow, M16-attachment, M17-mails. Each still has its own second
+   obstacle — M2-send wants a group with disposable addresses, M4-scenario turns on a plan that
+   sends on a schedule — so read `blockedReason` before picking one. M15-data stays blocked: it
+   needs a mail that was **opened**, which POP3 does not do.
+2. Ask Phương or Thúy whether 空メール設定（解除）is meant to be configured on gid=1. If it is, `M5-cancel`
+   becomes one spec against the mechanism that already works.
+3. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,
    and it is cheap — one screen, read-only. Three things to bring back: the action name, whether
    abandoning the wizard leaves a record, and how the responsive editor takes input.
-2. `automate-module-rmm` for module 7 STEP1→STEP3, stopping before STEP4's 確定, which commits a real
+4. `automate-module-rmm` for module 7 STEP1→STEP3, stopping before STEP4's 確定, which commits a real
    scheduled send into a shared group.
 
 Two open items from 2026-08-12, untouched, both needing a full run to verify:

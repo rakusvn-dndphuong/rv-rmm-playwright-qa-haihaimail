@@ -34,9 +34,15 @@ export class GroupListPage extends BasePage {
     return this.main.getByRole('link', { name, exact: true });
   }
 
-  /** Row for a group, useful for reading its record counts. */
+  /**
+   * Row for a group, useful for reading its record counts.
+   *
+   * Matched on the name link rather than on row text: three of this tenant's four groups carry
+   * 重要機能テストグループ１ as a suffix, so a text filter returns all three and the cells read
+   * below then come from whichever landed first.
+   */
   groupRow(name: string): Locator {
-    return this.page.getByRole('row').filter({ hasText: name });
+    return this.page.getByRole('row').filter({ has: this.page.getByRole('link', { name, exact: true }) });
   }
 
   async groupId(name: string): Promise<string> {

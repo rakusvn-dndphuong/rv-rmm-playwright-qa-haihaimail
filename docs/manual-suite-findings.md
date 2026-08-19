@@ -164,6 +164,61 @@ continuations rather than genuinely empty cells.
 
 ---
 
+## The sheet's mail steps do not need a personal mailbox
+
+Every kara mail step in the sheet says to send from a personal account — module 1 #3 names a Gmail
+address, module 2 pastes a Gmail and a Yahoo password into plain cells. That reads like a hard
+requirement, and it kept three items on the blocked list. It is not one.
+
+The tenant host runs Postfix on port 25 and answers from this network in about 250ms. Measured
+2026-08-19, stopping the conversation before `DATA` so nothing was delivered:
+
+```
+> MAIL FROM:<e2e_w0_local@example.com>     < 250 2.1.0 Ok
+> RCPT TO:<1052g1r@haihaivmrv32.hdomain>   < 250 2.1.5 Ok
+```
+
+No credentials, no TLS, any sender accepted — `example.com`, `rakus.com.vn` and the host's own
+domain all returned 250. Ports 465 and 587 on that host refuse the connection, which is what the
+earlier "SMTP is closed" note in `env.example` was actually measuring.
+
+This matters beyond convenience. Kara mail registers **the sender**, so sending through Gmail would
+put a real person's address into a shared group on every run. Sending directly lets the sender carry
+the `dataNamespace` prefix like every other row the suite creates, which is what makes teardown able
+to find it again. `src/mail/smtp.ts` is the whole mechanism, in one file with no dependencies.
+
+Reading mail the tenant sends out turned out to be solvable too, and by a cheaper route than the
+OAuth one. Measured 2026-08-19: a kara mail sent from `rvtest04@wbmail01.tk.domain` registered, and
+the app's reply landed in that POP3 box.
+
+```
+From:    admin02@user01.haihaivmrv32.hdomain
+Subject: 登録完了のお知らせ
+         登録が完了しました。 メールアドレス rvtest04@wbmail01.tk.domain
+```
+
+So the app **can** deliver off its own host, even though this network cannot use its Postfix as a
+relay — probing from here returns `554 5.7.1 Relay access denied` for any recipient outside
+`haihaivmrv32.hdomain`, while the app, running on that host, is inside `mynetworks`. Two different
+vantage points on one MTA, and only the app's matters.
+
+The eight boxes `rvtest01`–`rvtest08` all sit on `wbmail01.tk.domain` and are read by
+`~/tools/mailcheck` over POP3. `rvtest04` was the least used: 4 messages, nothing since 2026-08-17.
+No delivery latency is recorded here on purpose — the timestamp on the delivered mail is 12 hours
+off the trigger, so one of the two clocks is wrong and the number would be fiction.
+
+`src/mail/pop3.ts` reads that box from inside the suite — read-only, and it never sends `DELE`,
+because those boxes hold other people's evidence. `KaraMailRegistration` now asserts the reply's
+subject and body, which is step 2 of the manual case.
+
+One wart worth knowing: the sender has to be the mailbox address itself, so it cannot carry the
+`dataNamespace` prefix. `wbmail01` rejects plus-addressing outright — `550 5.1.1 … User unknown in
+local recipient table` for both `rvtest04+x@` and `rvtest04-x@`, measured 2026-08-19. A sweep that
+greps for `e2e_` will not see that record, so it has to be looked for by name.
+
+The registration itself is prompt: measured 12.8s and 17.9s end to end, including two page loads
+before the send and a search after it. There is no batch to wait for.
+
 ## Two things worth acting on regardless
 
 **Live credentials are pasted into the sheet.** A Gmail account with its password, and a Yahoo
@@ -186,5 +241,6 @@ Where the app was verified, the spec encodes the app's behaviour and asserts lou
 `setting/BasicSetting.flow.spec.ts` asserts that 「メール送信時」 does **not** exist, so if a future
 release adds it the suite says so rather than quietly passing.
 
-Where the sheet is ambiguous and checking would mean sending real mail, nothing is automated and
-`tests/COVERAGE.md` records why.
+Where the sheet is ambiguous, nothing is automated and `tests/COVERAGE.md` records why. "Would mean
+sending real mail" used to be one of those reasons; it is not any more, and the entries that cited
+it have been rewritten to say what actually blocks them.

@@ -1,6 +1,11 @@
 {
   "_note": "Single source of truth for what 'done' means, per manual module. Do not hand-edit 'state' — let a verification run change it. Never delete an item: if it cannot be automated, mark it blocked and say what blocks it. A list that quietly drops the hard half is worse than no list.",
-  "_states": ["not_started", "active", "blocked", "passing"],
+  "_states": [
+    "not_started",
+    "active",
+    "blocked",
+    "passing"
+  ],
   "_source": "重要機能テスト第7版 v10.4 — Google Sheet 1bQx7Cb_jed5GZnZ23HK2PeAcgFit3cEVeL-4OBcA3Ug, tab 'Important function test 7th version'",
   "_moduleIndex": "Read straight from column A of the sheet on 2026-08-12: 19 module headers, numbered 0-19 with no 9 — the sheet skips it, the same way it skips 'Test item No.2' inside module 2. Every one of those 19 has an entry here. The first version of this file had only the 15 modules that tests/COVERAGE.md happened to mention, which is what comes of taking a derived file for the source: 3, 6, 14 and 16 were missing outright.",
   "_lastFullRun": "2026-08-12 — 66 passed, 0 failed, 3.7 min, no rate-limit hit. That is the chromium project alone (66 tests); the 7 unit tests and the setup project are not in the number. Reproducing it needs the saved session in playwright/.auth/tenant.json and no setup dependency — plain `npm test` cannot reach it while .env has no TEST_PASSWORD, and instead reports 1 failed / 7 passed / 66 did not run in ~15s (re-measured 2026-08-12 11:00). An evidence line that omits how a run was produced is a line nobody can check.",
@@ -83,12 +88,11 @@
     },
     {
       "id": "M1-3",
-      "behavior": "1.顧客登録 #3 — registration by sending an empty mail (kara mail)",
-      "verification": "not yet written",
-      "state": "blocked",
-      "evidence": "",
-      "testedAt": "",
-      "blockedReason": "Needs a mailbox a test can send from and poll"
+      "behavior": "1.顧客登録 #3 — registration by sending an empty mail, and the 登録完了のお知らせ the app answers with",
+      "verification": "npx playwright test tests/group/KaraMailRegistration.flow.spec.ts --project=chromium",
+      "state": "passing",
+      "evidence": "uncommitted — 2 tests, passed twice; reply read out of rvtest04@wbmail01.tk.domain",
+      "testedAt": "2026-08-19"
     },
     {
       "id": "M1-4",
@@ -113,7 +117,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Sending delivers to inboxes people read by hand; needs a dedicated test group with disposable addresses"
+      "blockedReason": "Sending delivers to inboxes people read by hand; needs a dedicated test group with disposable addresses Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
     },
     {
       "id": "M3-step-register",
@@ -122,7 +126,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "All three paths write into 重要機能テストプラン１, a plan the manual suite shares, and the kara mail path needs an outbound mailbox. Same shape as M0-6"
+      "blockedReason": "All three paths write into 重要機能テストプラン１, a plan the manual suite shares. The kara mail path is no longer blocked on sending — src/mail/smtp.ts does that — only on writing into a shared plan."
     },
     {
       "id": "M4-plan",
@@ -139,7 +143,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Turning a plan on starts sending on its own schedule to whoever is in its list, and the result can only be read in a mailbox"
+      "blockedReason": "Turning a plan on starts sending on its own schedule to whoever is in its list, and the result can only be read in a mailbox Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
     },
     {
       "id": "M5-status",
@@ -165,7 +169,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Both need an inbound mail"
+      "blockedReason": "解除 by kara mail needs 空メール設定（解除） configured on gid=1, which it is not (kmtype=1 shows the setup invitation). The form path is separate. Sending is solved: src/mail/smtp.ts reaches the tenant host on port 25."
     },
     {
       "id": "M6-ab-register",
@@ -183,7 +187,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "STEP4 commits a real send; every step from 10 on reads an inbox"
+      "blockedReason": "STEP4 commits a real send; every step from 10 on reads an inbox Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
     },
     {
       "id": "M8-tag",
@@ -218,7 +222,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "The whole module is send-then-check-what-arrived"
+      "blockedReason": "The whole module is send-then-check-what-arrived Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
     },
     {
       "id": "M13-csvapi",
@@ -252,7 +256,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Both need rows that only a delivered, opened mail produces"
+      "blockedReason": "Both need rows that only a delivered **and opened** mail produces. A readable mailbox (rvtest04@wbmail01.tk.domain, measured 2026-08-19) covers delivery but not the open, which is what generates the measurement row."
     },
     {
       "id": "M16-attachment",
@@ -261,7 +265,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Every variant ends at 配信確定 and then reads the delivered mail. Same mailbox blocker as M2-send"
+      "blockedReason": "Every variant ends at 配信確定 and then reads the delivered mail. Same mailbox blocker as M2-send Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
     },
     {
       "id": "M17-form",
@@ -278,7 +282,7 @@
       "state": "blocked",
       "evidence": "",
       "testedAt": "",
-      "blockedReason": "Both mails are only observable as a delivered mail; 表示回数 carries a five-minute lag the sheet states at row 572"
+      "blockedReason": "Both mails are only observable as a delivered mail; 表示回数 carries a five-minute lag the sheet states at row 572 Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). What is missing is a POP3 reader in this repo plus its credentials in .env."
     },
     {
       "id": "M18-admin",

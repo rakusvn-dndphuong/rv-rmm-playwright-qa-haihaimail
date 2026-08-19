@@ -35,6 +35,38 @@ export const env = {
   get password() {
     return required('TEST_PASSWORD');
   },
+
+  /**
+   * Gmail REST API credentials. Same OAuth client the eHozon suite uses; the consent screen is
+   * Internal so the refresh token does not expire after 7 days.
+   */
+  get gmailUser() {
+    return required('GMAIL_USER');
+  },
+  get gmailClientId() {
+    return required('GMAIL_CLIENT_ID');
+  },
+  get gmailClientSecret() {
+    return required('GMAIL_CLIENT_SECRET');
+  },
+  get gmailRefreshToken() {
+    return required('GMAIL_REFRESH_TOKEN');
+  },
+
+  /** POP3 test mailbox the app can deliver to, read read-only and never emptied. */
+  get pop3Host() {
+    return required('MAIL_POP3_HOST');
+  },
+  get pop3User() {
+    return required('MAIL_POP3_USER');
+  },
+  get pop3Password() {
+    return required('MAIL_POP3_PASSWORD');
+  },
+  /** Address the app should send to; the mailbox reads it back. */
+  get pop3Address() {
+    return `${required('MAIL_POP3_USER')}@${required('MAIL_POP3_HOST')}`;
+  },
 } as const;
 
 export const urls = {
