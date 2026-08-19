@@ -1,0 +1,38 @@
+{
+  "name": "rv-rmm-playwright-qa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end test framework for RMM (配配メール) — Playwright + TypeScript",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "playwright test --project=unit --project=chromium",
+    "test:unit": "playwright test --project=unit",
+    "test:all": "playwright test",
+    "test:smoke": "playwright test --project=chromium tests/smoke",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --project=chromium --debug",
+    "test:headed": "playwright test --project=chromium --headed",
+    "report": "playwright show-report",
+    "trace": "playwright show-trace",
+    "codegen": "playwright codegen --ignore-https-errors",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.61.1",
+    "@types/node": "^22.19.1",
+    "dotenv": "^17.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-playwright": "^2.2.2",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4"
+  }
+}
