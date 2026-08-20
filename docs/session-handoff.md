@@ -428,6 +428,51 @@ this went unnoticed. And when a locator has to match one of two things, filter o
 the selector; `.or(...).first()` resolves by document order and will happily hand back something
 hidden.
 
+## Teardown now outlasts the throttle (2026-08-20)
+
+`src/utils/throttle.ts` — `retryOnThrottle(what, step, {attempts, backoffMs})`. Three attempts, 30s
+apart, and **only** for the throttle: a real failure is rethrown on the first try, because retrying
+it just delays the message by a minute and a half. `THROTTLED_HEADING` moved here from
+`base.page.ts`, which now imports it, so the helper carries no page-object dependency and can be
+unit-tested.
+
+Wrapped: `deleteTrackedPopups` and `deleteTrackedGroups`. Those are the two that have cost something
+measurable — a surviving popup fails the next test on strict mode, and a surviving group holds a
+draft at `phase>=3` that disables the 配信リストを確定するタイミング radios tenant-wide. The other
+four trackers are unwrapped on purpose; the helper is there when one of them is shown to need it.
+
+**Verified by a run that happened to hit the throttle, which is the only way this could be proved:**
+
+```
+[teardown] deleting popup 103 was blocked by the app (attempt 1/3); waiting 30s
+  ok 2 ... a published popup renders on a page carrying the common tag (1.5m)
+[teardown] deleting popup 104 was blocked by the app (attempt 1/3); waiting 30s
+  ok 3 ... a popup set to 以降表示しない stays gone after a reload (1.4m)
+```
+
+That is the exact situation that failed the second test yesterday. It now recovers. The cost is
+about 90 seconds on a test that meets the block; `gotoAction`'s own 20s retry stays as it is, since
+widening that would slow every read in the suite.
+
+`tests/unit/throttle.spec.ts` covers the logic without waiting: returns first result, retries and
+recovers, gives up after the last attempt, and does not retry a non-throttle failure. The last one
+is the point of the helper existing rather than a blanket retry.
+
+**It does not close the popup leak completely.** The full run afterwards was 91 passed / 4 failed /
+3 did not run, every failure a throttle — `action=CreatePopup` and `action=EditBasicSetting` named it
+outright, and the two `smoke/login` failures are the same thing reported badly, because that spec
+asserts a nav link directly instead of going through `gotoAction`. No teardown failed in that run.
+
+But two popups survived it, both at **非公開** — meaning teardown had already unpublished them and
+then died before deleting. A throttle would have been retried, so it was something else, and there is
+no log to read: the background command piped `npm test` through `tail -20` and threw away everything
+above the summary. **Do not pipe a background run through `tail`.** Redirect the whole thing and read
+the file.
+
+Next time it happens, the failure text is in `test-results/popup-*/error-context.md` before the next
+run overwrites it — that is where the four throttle signatures above came from, and it is the only
+copy that survived.
+
 ## Next best step
 
 1. `M12-follow` — the last of the six that the mailbox unblocked, and the only one left that reuses
@@ -436,12 +481,19 @@ hidden.
 2. Worth a pass of its own: every spec that walks the wizard shares STEP1's `#btn_next`, and the
    `GroupMailSchedule` failure showed what that costs. Check whether any other multi-screen flow in
    the repo advances without waiting for the next screen.
-3. Ask Phương or Thúy whether 空メール設定（解除）is meant to be configured on gid=1. If it is, `M5-cancel`
+3. The four unwrapped trackers (`inquiry-forms`, `group-mail-drafts`, `step-mail-plans`,
+   `customer-records`) will need `retryOnThrottle` the first time one of them is seen leaving
+   something behind. Do not wrap them speculatively — wrap the one that fails, when it fails.
+4. **`chromium` has no `testIgnore` for `tests/unit/`**, so every unit spec runs twice: once with no
+   browser in the `unit` project, then again under `chromium`. Harmless but wasteful, and it makes
+   the test count in `CLAUDE.md` hard to reconcile. One line on each browser project fixes it;
+   deliberately left out of the teardown PR to keep that diff about one thing.
+4. Ask Phương or Thúy whether 空メール設定（解除）is meant to be configured on gid=1. If it is, `M5-cancel`
    becomes one spec against the mechanism that already works.
-4. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,
+5. `explore-ui-rmm` on 「Ａ/Ｂテストの新規作成」. Turns module 7's ten `要確認` into real verdicts,
    and it is cheap — one screen, read-only. Three things to bring back: the action name, whether
    abandoning the wizard leaves a record, and how the responsive editor takes input.
-5. `automate-module-rmm` for module 7 STEP1→STEP3, stopping before STEP4's 確定, which commits a real
+6. `automate-module-rmm` for module 7 STEP1→STEP3, stopping before STEP4's 確定, which commits a real
    scheduled send into a shared group.
 
 Two open items from 2026-08-12, untouched, both needing a full run to verify:
