@@ -112,6 +112,26 @@ The manual suite relies on a fixed set of mail addresses (`rakusdev@gmail.com`,
 `test@test.rakus.co.jp` for the error case, `dummy1/2@rakus.co.jp` for addresses meant to be
 excluded). Those carry meaning — use them as-is rather than generating random addresses.
 
+## Nothing reaches main without a second pair of eyes
+
+A spec is not a test asset until someone other than its author has approved it. That holds whether
+the spec was hand-written or generated: generated code is easier to produce than to read, so it
+needs the review more, not less.
+
+What that means in practice:
+
+- Every change lands through a pull request. `main` is not pushed to directly.
+- The approver is not the author. An approval from the person who wrote the branch is a stamp, not
+  a review.
+- An approval says which of the checklist items below were actually checked. `LGTM` on its own
+  tells the next reader nothing about what was looked at, and a large diff waved through in a few
+  minutes is indistinguishable from one nobody opened.
+- A spec sitting in an unmerged PR is not part of the suite. Coverage claims count merged specs.
+
+`main` currently has no branch protection rule, so the first two points are held by agreement
+rather than by the server. Worth turning on: require a pull request, require one approving review,
+dismiss stale approvals on push.
+
 ## Review checklist
 
 Before asking for review:
