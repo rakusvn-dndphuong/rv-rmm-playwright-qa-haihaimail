@@ -33,18 +33,24 @@ test.describe('appointment common setting', () => {
       excludingKeywords: ['e2e_excluding'],
     };
 
-    await appointmentSetting.save(changed);
+    try {
+      await appointmentSetting.save(changed);
 
-    await appointmentSetting.gotoEdit();
-    expect(await appointmentSetting.read()).toEqual(changed);
+      await appointmentSetting.gotoEdit();
+      expect(await appointmentSetting.read()).toEqual(changed);
 
-    // The view screen prints the keywords as prose; that it agrees with the editor is the point.
-    await appointmentSetting.goto();
-    await expect(appointmentSetting.main).toContainText('e2e_counting');
-    await expect(appointmentSetting.main).toContainText('e2e_excluding');
-
-    await appointmentSetting.gotoEdit();
-    await appointmentSetting.save(original);
+      // The view screen prints the keywords as prose; that it agrees with the editor is the point.
+      await appointmentSetting.goto();
+      await expect(appointmentSetting.main).toContainText('e2e_counting');
+      await expect(appointmentSetting.main).toContainText('e2e_excluding');
+    } finally {
+      // In a `finally`, because every assertion above is a way for the restore to be skipped — and
+      // then five tenant-wide values stay changed, two of them holding `e2e_` keywords, until
+      // somebody notices. That is the same shape as the group leak that disabled
+      // 配信リストを確定するタイミング on 2026-08-19: a spec that only cleans up when it succeeds.
+      await appointmentSetting.gotoEdit();
+      await appointmentSetting.save(original);
+    }
 
     await appointmentSetting.gotoEdit();
     expect(await appointmentSetting.read()).toEqual(original);
