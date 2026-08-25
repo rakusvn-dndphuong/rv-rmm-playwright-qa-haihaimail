@@ -245,4 +245,56 @@ export class GroupMailWizardPage extends BasePage {
     await this.clickThroughDialogs(this.sendButton);
     await this.sendButton.waitFor({ state: 'detached' });
   }
+
+  /**
+   * Attaches a file. The input submits the whole form on change, so this waits for STEP1 to come
+   * back rather than returning while the page is mid-navigation.
+   * [repo:haihaiSend/template/ja_JP/editGroupMailInputForm.tpl@10.4.0 — UploadAttachmentEditGroupMail]
+   */
+  async attachFile(file: { name: string; mimeType: string; buffer: Buffer }): Promise<void> {
+    await this.actThroughDialogs(() => this.attachmentInput.setInputFiles(file));
+    await this.subject.waitFor({ state: 'visible' });
+  }
+
+  /**
+   * The ファイルダウンロードURL code for the first attachment.
+   *
+   * 特殊リンク is a JS dropdown, not a select, and its file entry is labelled with the file name;
+   * the code itself lives in the element `insText` copies from. Read rather than hardcoded — the
+   * number is the attachment's sno, and the holder only exists under the STORAGE method with a
+   * file attached, so its absence is the useful failure.
+   * [LiveDOM:action=StartEditGroupMail, onclick="insText('body_att_storage_file_code_1', …)", 2026-08-19]
+   */
+  async fileDownloadCode(): Promise<string> {
+    const holder = this.page.locator('[id^="body_att_storage_file_code_"]').first();
+
+    if ((await holder.count()) === 0) {
+      throw new Error(
+        'STEP1 offers no ファイルダウンロードURL code. Either no file is attached, or this tenant is not on the STORAGE method.',
+      );
+    }
+
+    const code = await holder.evaluate((el) => ((el as HTMLInputElement).value || el.textContent) ?? '');
+    return code.trim();
+  }
+
+  /**
+   * Whether STEP4 refuses to commit the send.
+   *
+   * The app greys the button out rather than disabling the element in one predictable way, so both
+   * signals count. [Sheet:重要機能テスト第7版 v9.2 row 174 — 「配信確定」button greyed out]
+   */
+  async isSendBlocked(): Promise<boolean> {
+    if ((await this.sendButton.count()) === 0) {
+      return true;
+    }
+    return this.sendButton.evaluate<boolean, HTMLElement>((el): boolean => {
+      const element = el as HTMLElement & { disabled?: boolean };
+      return (
+        element.disabled === true ||
+        element.className.includes('disabled') ||
+        element.getAttribute('aria-disabled') === 'true'
+      );
+    });
+  }
 }

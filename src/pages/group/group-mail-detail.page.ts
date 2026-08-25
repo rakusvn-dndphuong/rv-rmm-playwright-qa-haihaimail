@@ -26,6 +26,8 @@ export class GroupMailDetailPage extends BasePage {
   readonly sendNowLink: Locator;
   readonly deleteLink: Locator;
   readonly deleteConfirmButton: Locator;
+  /** 無効にする — kills an attachment's download URL. There is no way back. */
+  readonly disableDownloadLink: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -33,6 +35,7 @@ export class GroupMailDetailPage extends BasePage {
     this.sendNowLink = page.getByRole('link', { name: '即時配信' });
     this.deleteLink = page.locator('a[onclick^="openDeleteMailDialog"]').first();
     this.deleteConfirmButton = page.locator('#hmThickBoxBtnDeleteMailSubmit');
+    this.disableDownloadLink = page.locator('a[onclick^="disableDownloadUrl"]').first();
   }
 
   async goto(gid: string, mailId: string): Promise<void> {
@@ -42,5 +45,16 @@ export class GroupMailDetailPage extends BasePage {
   /** 配信中止 — sends the mail back to 一時保存中. Raises a plain JS confirm. */
   async cancelDelivery(): Promise<void> {
     await this.clickThroughDialogs(this.cancelDeliveryLink);
+  }
+
+  /**
+   * 無効にする — the only cleanup this suite has for a STORAGE attachment.
+   *
+   * Deleting the mail or its group leaves the file on the storage service, reachable for 30 days.
+   * Disabling the URL is irreversible by design: 「※無効にしたダウンロードURLは有効に戻せません。」
+   * [repo:haihaiSend/template/ja_JP/MailAttachmentFile.inc.tpl@10.4.0]
+   */
+  async disableDownloadUrl(): Promise<void> {
+    await this.clickThroughDialogs(this.disableDownloadLink);
   }
 }
