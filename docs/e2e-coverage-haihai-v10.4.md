@@ -173,9 +173,26 @@ Team theo dõi E2E ở **cột I của workbook v9.2** (`1TURLbo4zuDDzKLTO2tgOH-
 header ghi `E2E`. Workbook v10.4 dùng cột I làm `Remark`, không có cột E2E — nên hai file phục vụ hai
 việc khác nhau: v10.4 là nguồn cite của repo, v9.2 là bảng theo dõi.
 
-Đánh `O` cho **89 case**, cộng 1 ô có sẵn (row 4, Login) là **90/680 = 13,2%**. Chuẩn áp dụng: có spec
-chạy thật và verify đúng kết quả sheet mong đợi thì đánh `O`, kể cả khi spec chạy trên dữ liệu tự
-dựng thay vì fixture dùng chung mà sheet chỉ định.
+Đánh `O` cho **109 case**, cộng 1 ô có sẵn (row 4, Login) là **110/680 = 16,2%**. Chuẩn áp dụng: có
+spec chạy thật và verify đúng kết quả sheet mong đợi thì đánh `O`, kể cả khi spec chạy trên dữ liệu
+tự dựng thay vì fixture dùng chung mà sheet chỉ định.
+
+Lượt 2026-08-19 (chiều) thêm **20 case**, sau khi gửi/đọc mail thật chạy được:
+
+| Module | Hàng v9.2                                | Spec                                        |
+| ------ | ---------------------------------------- | ------------------------------------------- |
+| 1      | 30-31                                    | `KaraMailRegistration`                      |
+| 2      | 50, 84-85                                | `GroupMailSend` · `GroupMailSchedule`       |
+| 2      | 168, 173-174                             | `GroupMailBanTime`                          |
+| 16     | 545-546, 549-551, 555-559, 563-564       | `CustomerCsvExport` · `GroupMailAttachment` |
+
+Bốn chỗ cố tình **không** đánh, dù spec chạy gần đó:
+
+- **Row 182** — 予約配信 trong khung cấm phải trả error message. Spec chỉ test nhánh 即時配信.
+- **Row 565** — 「Truy cập url… Tải file đính kèm thành công」. Spec assert *hình dạng* URL, không tải
+  file. Đánh `O` ở đây là nói mình đã kiểm một thứ chưa kiểm.
+- **Rows 567-578** — bản HTML của cùng luồng module 16; spec dùng text mail.
+- **Rows 547-548** — xoá đồng loạt toàn bộ customer record của tenant. Không spec nào nên làm việc đó.
 
 | Module | Hàng v9.2                            | Spec                                                                   |
 | ------ | ------------------------------------ | ---------------------------------------------------------------------- |
@@ -218,9 +235,14 @@ chạy. Tạo chúng là đổi schema toàn tenant, mà bản chạy tay dùng 
 step-mail plan của tenant, có tính hồi tố, tắt lại không gỡ. Nó còn phá luôn trạng thái lệch mà chính
 module này cần để chạy lần sau. Giữ nguyên `-`.
 
-Với hai quyết định đó, **90/680 là trần của cấu hình hiện tại**. Muốn cao hơn thì phải đổi môi trường
-chứ không phải viết thêm spec: một hộp thư test poll được, một tài khoản Google/Microsoft calendar,
-cách ép chu kỳ aggregation của counter, bốn trình duyệt thật, và một tenant mà suite sở hữu trọn.
+Hai quyết định đó vẫn đứng. Nhưng câu 「90/680 là trần」 viết ở đây sáng 2026-08-19 đã sai ngay chiều
+cùng ngày: **một hộp thư test đọc được** là thứ đầu tiên trong danh sách "phải đổi môi trường", và nó
+hoá ra không cần đổi gì cả — `rvtest04@wbmail01.tk.domain` vẫn luôn ở đó, chỉ là chưa ai thử gửi vào.
+Con số lên 110 trong một buổi chiều.
+
+Bốn thứ còn lại trong danh sách vẫn là môi trường thật: tài khoản Google/Microsoft calendar, cách ép
+chu kỳ aggregation của counter, bốn trình duyệt thật, và một tenant mà suite sở hữu trọn. Bài học thì
+rẻ hơn: trước khi ghi một con số là "trần", thử cái rẻ nhất trong danh sách chặn đã.
 
 ## Ghi chú phương pháp
 

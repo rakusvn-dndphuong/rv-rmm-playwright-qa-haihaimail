@@ -1,6 +1,7 @@
 import type { Dialog, Locator, Page } from '@playwright/test';
 
 import { actionUrl } from '@config/env';
+import { THROTTLED_HEADING } from '@utils/throttle';
 
 /**
  * The app's own not-found body.
@@ -8,12 +9,7 @@ import { actionUrl } from '@config/env';
  */
 const NOT_FOUND_TEXT = 'ページが見つかりません';
 
-/**
- * The screen the app puts up when it decides a client is coming at it too fast. Its own examples
- * are holding F5 down and 「短期間に多くのアクセスをした」.
- * [Screenshot: live tenant 2026-08-12, test-results of a full-suite run, h1 of the blocking page]
- */
-const THROTTLED_HEADING = '問題が発生したようです。';
+
 
 /**
  * How long to wait before asking once more, when a navigation lands on that screen.
@@ -130,11 +126,19 @@ export abstract class BasePage {
    * cause, so the listener stays attached for the whole submit rather than firing once.
    */
   protected async clickThroughDialogs(control: Locator): Promise<void> {
+    await this.actThroughDialogs(() => control.click());
+  }
+
+  /**
+   * Same guard for a submit no click triggers — the attachment input posts the form on `change`,
+   * so it raises the confirm pair without anyone pressing a button.
+   */
+  protected async actThroughDialogs(act: () => Promise<void>): Promise<void> {
     const acceptDialog = (dialog: Dialog): void => void dialog.accept();
 
     this.page.on('dialog', acceptDialog);
     try {
-      await control.click();
+      await act();
       await this.page.waitForLoadState('domcontentloaded');
       // A post is the other way this app hands back the login screen: concurrent tabs overwrite
       // each other's `uniqid`, and the submit that loses comes back unauthenticated.

@@ -36,7 +36,7 @@ npx playwright install chromium
 ```text
 Lint/type  : npm run typecheck && npm run lint
 Test 1 spec: npx playwright test tests/<feature>/<File>.spec.ts
-Test full  : npm test                      # 74 tests: 1 setup + 7 unit + 66 chromium
+Test full  : npm test                      # ~98 tests. The count drifts every session; read it off the run, not from here
 Smoke      : npm run test:smoke
 Open/debug : npm run test:ui
 Trace      : npm run trace test-results/<dir>/trace.zip

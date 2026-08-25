@@ -50,13 +50,15 @@ is the team's figure and matches neither.
 | 671-860 | 19. Quản lý appointment form (đặt hẹn cuộc đàm phán)         |   189 |     2 |   151 |
 
 Module 19 and module 2 hold 343 of the 776 cases between them — 44% of the sheet in two modules,
-and both stop at the same wall, a delivered mail. Nine steps of module 19 are automated.
+and both used to stop at the same wall, a delivered mail. **That wall came down on 2026-08-19.** The
+app delivers to `rvtest04@wbmail01.tk.domain` and `src/mail/pop3.ts` reads it, so "we cannot see what
+arrived" is no longer a reason to leave a case manual. Nine steps of module 19 are automated.
 
 Three things decide whether a module can move into this repo at all.
 
-**Does it need a delivered mail?** Reading a real inbox is the wall. The suite can drive the wizard
-up to 一時保存 and no further, because everything past 配信確定 lands in mailboxes people read by
-hand.
+**Does it need a delivered mail?** No longer a wall, but not free either. The suite reads one shared
+POP3 box, so a mail it wants to assert on has to be addressed there, and 配信確定 commits a real
+send — which means the recipient list has to be a group the spec built itself, never a shared one.
 
 **Does it write into shared state?** Tenant-wide settings and the shared groups are used by the
 manual run. A spec may touch them only if it restores what it changed.

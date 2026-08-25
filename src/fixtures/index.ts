@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 
 import { RmmApiClient } from '@api/rmm-api-client';
+import { Mailbox } from '@mail/pop3';
 import { AppointmentSettingPage } from '@pages/appointment/appointment-setting.page';
 import { GlobalNav } from '@components/global-nav';
 import { CsvBulkWizardPage } from '@pages/customer/csv-bulk-wizard.page';
@@ -17,8 +18,10 @@ import { BackNumberSettingPage } from '@pages/group/back-number-setting.page';
 import { DeliveryListCopyPage } from '@pages/group/delivery-list-copy.page';
 import { GroupCustomerListPage } from '@pages/group/group-customer-list.page';
 import { GroupEditPage } from '@pages/group/group-edit.page';
+import { GroupMailDetailPage } from '@pages/group/group-mail-detail.page';
 import { GroupMailListPage } from '@pages/group/group-mail-list.page';
 import { GroupMailWizardPage } from '@pages/group/group-mail-wizard.page';
+import { KaraMailSettingPage } from '@pages/group/kara-mail-setting.page';
 import { GroupListPage } from '@pages/group/group-list.page';
 import { LoginPage } from '@pages/login.page';
 import { PopupDetailPage } from '@pages/popup/popup-detail.page';
@@ -61,7 +64,9 @@ type PageFixtures = {
   deliveryListCopy: DeliveryListCopyPage;
   groupMailWizard: GroupMailWizardPage;
   groupMailList: GroupMailListPage;
+  groupMailDetail: GroupMailDetailPage;
   abTestList: AbTestListPage;
+  karaMailSetting: KaraMailSettingPage;
   customerStatusList: CustomerStatusListPage;
   abTestWizard: AbTestWizardPage;
   csvReportList: CsvReportListPage;
@@ -91,6 +96,10 @@ type PageFixtures = {
    * regenerating it would break whatever else is using it.
    */
   rmmApi: RmmApiClient;
+  /**
+   * Read-only POP3 reader for the shared test mailbox the app can deliver to. Never empties it.
+   */
+  mailbox: Mailbox;
   /**
    * Prefix for every piece of data this test creates.
    *
@@ -184,8 +193,16 @@ export const test = base.extend<TestOptions & PageFixtures>({
     await use(new GroupMailListPage(page));
   },
 
+  groupMailDetail: async ({ page }, use) => {
+    await use(new GroupMailDetailPage(page));
+  },
+
   abTestList: async ({ page }, use) => {
     await use(new AbTestListPage(page));
+  },
+
+  karaMailSetting: async ({ page }, use) => {
+    await use(new KaraMailSettingPage(page));
   },
 
   customerStatusList: async ({ page }, use) => {
@@ -267,6 +284,10 @@ export const test = base.extend<TestOptions & PageFixtures>({
 
     await use(new RmmApiClient(context));
     await context.dispose();
+  },
+
+  mailbox: async ({}, use) => {
+    await use(new Mailbox());
   },
 
   dataNamespace: async ({ runId }, use, testInfo) => {
