@@ -1,0 +1,3806 @@
+{
+ "_comment": "SINH TỰ ĐỘNG bởi gws-sheets/_e2e7_parse.js từ tab「7.API(DBレス)  」– không sửa tay. L = dòng tab gốc.",
+ "apis": [
+  {
+   "key": "list",
+   "no": 1,
+   "action": "UploadAddressCSV",
+   "title": "API 配信リスト登録 (put_list_utf8.html)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); transport_password (ファイル転送用パスワード): API password setting on curuDBLess; csvfile(インポートファイル): Input CSV file; charset(文字コード): UTF-8; list_name (リスト名): no mandatory; list_target(リスト登録先):本部/エリア /店舗; areaid (エリアID(リスト登録先が「エリア」の場合は必須)): no mandatory( interger); shopid (店舗ID(リスト登録先が「店舗」の場合は必須)): no mandatory( interger); report_option (レポートメールの送信): 送信する",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "list_target(リスト登録先):本部",
+       "set": {
+        "list_target": "1"
+       },
+       "ok": true,
+       "exp": "Customer data is registered successfully on head office ",
+       "L": "L16"
+      },
+      {
+       "title": "list_target(リスト登録先):エリア",
+       "set": {
+        "list_target": "2",
+        "areaid": "$AREA"
+       },
+       "needs": "AREA",
+       "ok": true,
+       "exp": "Customer data is registered successfully on area",
+       "L": "L17"
+      },
+      {
+       "title": "list_target(リスト登録先):店舗",
+       "set": {
+        "list_target": "3",
+        "shopid": "$SHOP"
+       },
+       "needs": "SHOP",
+       "ok": true,
+       "exp": "Customer data is registered successfully on shop",
+       "L": "L18"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L21",
+       "exp": "Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L23–25",
+       "exp": "CODE,STATUS,MESSAGE⏎81401,unauthorized,接続情報が正しくありません。",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "csvfile: file CSV > 30MB",
+       "L": "L26–28",
+       "exp": "CODE,STATUS,MESSAGE⏎81441,too big file,送信できるファイルサイズは 30MB 未満です。",
+       "file": {
+        "csvfile": "big30"
+       },
+       "code": "81441",
+       "status": "too big file"
+      },
+      {
+       "title": "list_name = !~@#$%^&*",
+       "L": "L29–31",
+       "exp": "CODE,STATUS,MESSAGE⏎82446,bad list_name,list_nameに使用できない文字が含まれています。",
+       "set": {
+        "list_name": "!~@#$%^&*"
+       },
+       "code": "82446",
+       "status": "bad list_name"
+      },
+      {
+       "title": "list_target = 4",
+       "L": "L32–34",
+       "exp": "CODE,STATUS,MESSAGE⏎82431,bad list_target,list_targetには, リストの登録先(1:本部, 2:エリア, 3:店舗）いずれかの値を設定してください。",
+       "set": {
+        "list_target": "4"
+       },
+       "code": "82431",
+       "status": "bad list_target"
+      },
+      {
+       "title": "areaid = abcd",
+       "L": "L35–37",
+       "exp": "CODE,STATUS,MESSAGE⏎82453,bad areaid,areaidが整数ではない、または存在しないareaidです。⏎",
+       "set": {
+        "list_target": "2",
+        "areaid": "abcd"
+       },
+       "code": "82453",
+       "status": "bad areaid"
+      },
+      {
+       "title": "shopid = abcd",
+       "L": "L38–40",
+       "exp": "CODE,STATUS,MESSAGE⏎82451,bad shopid,shopidが整数ではない, または存在しないshopidです。",
+       "set": {
+        "list_target": "3",
+        "shopid": "abcd"
+       },
+       "code": "82451",
+       "status": "bad shopid"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L41–43",
+       "exp": "CODE,STATUS,MESSAGE⏎81461,bad charset,charsetには、1～3の整数を指定してください。。",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "report_option = 3",
+       "L": "L44–46",
+       "exp": "CODE,STATUS,MESSAGE⏎81438,bad report_option,report_option には、0～2の整数を指定してください。",
+       "set": {
+        "report_option": "3"
+       },
+       "code": "81438",
+       "status": "bad report_option"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L49",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L51–53",
+       "exp": "CODE,STATUS,MESSAGE⏎81401,unauthorized,接続情報が正しくありません。",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "csvfile: không chọn file",
+       "L": "L54–56",
+       "exp": "CODE,STATUS,MESSAGE⏎81442,no file,ファイルが存在しません。⏎",
+       "file": {
+        "csvfile": "empty"
+       },
+       "code": "81442",
+       "status": "no file"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L57–59",
+       "exp": "CODE,STATUS,MESSAGE⏎81461,bad charset ,charsetには、1～3の整数を指定してください。",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "list_name: để trống",
+       "L": "L60–62",
+       "exp": "Request send successfully",
+       "set": {
+        "list_name": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "list_target: để trống",
+       "L": "L63–65",
+       "exp": "Request send successfully",
+       "set": {
+        "list_target": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "areaid: để trống",
+       "L": "L66–68",
+       "exp": "CODE,STATUS,MESSAGE⏎82454,no areaid,areaidを指定してください。※list_targetが2の場合, areaidの指定が必要です。⏎",
+       "set": {
+        "list_target": "2",
+        "areaid": ""
+       },
+       "code": "82454",
+       "status": "no areaid"
+      },
+      {
+       "title": "shopid: để trống",
+       "L": "L69–71",
+       "exp": "CODE,STATUS,MESSAGE⏎82452,no shopid,shopidを指定してください。※list_targetが3の場合, shopidの指定が必要です。",
+       "set": {
+        "list_target": "3",
+        "shopid": ""
+       },
+       "code": "82452",
+       "status": "no shopid"
+      },
+      {
+       "title": "report_option: để trống",
+       "L": "L72–74",
+       "exp": "Request send successfully with default value (「1：送信する」)",
+       "set": {
+        "report_option": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L77–79",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L80–82",
+       "exp": "CODE,STATUS,MESSAGE⏎81401,unauthorized,接続情報が正しくありません。",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá csvfile",
+       "L": "L83–85",
+       "exp": "CODE,STATUS,MESSAGE⏎81442,no file,ファイルが存在しません。",
+       "omit": [
+        "csvfile"
+       ],
+       "code": "81442",
+       "status": "no file"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L86–88",
+       "exp": "CODE,STATUS,MESSAGE⏎81461,bad charset,charsetには、1～3の整数を指定してください。",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá list_target",
+       "L": "L89–91",
+       "exp": "Request send successfully with  default value (「1：本部」)",
+       "omit": [
+        "list_target"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá list_name",
+       "L": "L92–94",
+       "exp": "Request send successfully",
+       "omit": [
+        "list_name"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá areaid",
+       "L": "L95–97",
+       "exp": "Request send successfully",
+       "omit": [
+        "areaid"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá shopid",
+       "L": "L98–100",
+       "exp": "Request send successfully",
+       "omit": [
+        "shopid"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá report_option",
+       "L": "L101–103",
+       "exp": "Request send successfully with  default value (「1：送信する」)",
+       "omit": [
+        "report_option"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "mail",
+   "no": 2,
+   "action": "CreateNewMail",
+   "title": "API 一斉メール配信予約 (put_reserve_utf8.html)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); transport_password (ファイル転送用パスワード): API password setting on curuDBLess; charset (文字コード): UTF-8; mail_lang (配信言語): 日本語; return_format (取得する形式(CSV/XML)): XML; csvfile (インポートファイル): \"customer address list .CSV\" file; list_name( リスト名): no mandatory; from_address (Fromのメールアドレス): Mail address; from_name (Fromの差出人名): Name from of mail address; subject (件名): Input subject; html_part(本文（HTML)): Input HTML body; text_part(本文（TEXT)）:Input Text body; schedule_type(予約種別); schedule_date (配信日時);yyyy/mm/dd hh:mm; report_option (レポートメールの送信): 送信する; attach_file_01: attachment file: no mandatory; attach_file_02: attachment file: no mandatory; attach_file_03: attachment file: no mandatory; attach_file_04: attachment file: no mandatory; attach_file_05: attachment file: no mandatory; attach_file_06: attachment file: no mandatory; attach_file_07: attachment file: no mandatory; attach_file_08: attachment file: no mandatory; attach_file_09: attachment file: no mandatory; attach_file_10: attachment file: no mandatory",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎<mail_id>8</mail_id>⏎</data>⏎</response>",
+       "L": "L106–132"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L135",
+       "exp": "Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L137–139",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L140–142",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "mail_lang = 5",
+       "L": "L143–145",
+       "exp": "<response>⏎<code>82475</code>⏎<status>bad mail_lang</status>⏎<message>mail_langには, 0～4 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "mail_lang": "5"
+       },
+       "code": "82475",
+       "status": "bad mail_lang"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L146–148",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "csvfile: dòng 1 (tên cột) có cột trống",
+       "L": "L149–151",
+       "exp": "CODE,STATUS,MESSAGE⏎82449,blank column ,CSVファイルの１行目の項目名に空の値が含まれています。",
+       "file": {
+        "csvfile": "blankCol"
+       },
+       "code": "82449",
+       "status": "blank column"
+      },
+      {
+       "title": "list_name = abc",
+       "L": "L152–154",
+       "exp": "<response>⏎<code>82446</code>⏎<status>bad list_name</status>⏎<message>82446</message>⏎</response>",
+       "set": {
+        "list_name": "abc"
+       },
+       "code": "82446",
+       "status": "bad list_name"
+      },
+      {
+       "title": "from_address = abc@#$.",
+       "L": "L155–157",
+       "exp": "<response>⏎<code>82460</code>⏎<status>bad from_address</status>⏎<message>sfrom_addressがメールアドレスの形式ではありません。</message>⏎</response>",
+       "set": {
+        "from_address": "abc@#$."
+       },
+       "code": "82460",
+       "status": "bad from_address"
+      },
+      {
+       "title": "subject = 901 ký tự",
+       "L": "L158–160",
+       "exp": "<response>⏎<code>82477</code>⏎<status>too long subject</status>⏎<message>subject の長さが上限を超えています。（900文字） </message>⏎</response>",
+       "set": {
+        "subject": "$LONG901"
+       },
+       "code": "82477",
+       "status": "too long subject"
+      },
+      {
+       "title": "text_part = 1 dòng 991 ký tự",
+       "L": "L161–163",
+       "exp": "<response>⏎<code>82478</code>⏎<status>too long text_part</status>⏎<message>text_part の1行の長さが上限を超えています。（半角：990文字, 全角：約330文字） </message>⏎</response>",
+       "set": {
+        "text_part": "$LONG991"
+       },
+       "code": "82478",
+       "status": "too long text_part"
+      },
+      {
+       "title": "schedule_type = 3",
+       "L": "L164–166",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "schedule_type": "3"
+       },
+       "code": "82464",
+       "status": "bad schedule_type"
+      },
+      {
+       "title": "schedule_date = abc",
+       "L": "L167–169",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "schedule_date": "abc"
+       },
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "report_option = abc",
+       "L": "L170–172",
+       "exp": "<response>⏎<code>81438</code>⏎<status>bad report_option</status>⏎<message>report_option には、0～2の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "report_option": "abc"
+       },
+       "code": "81438",
+       "status": "bad report_option"
+      },
+      {
+       "title": "attach_file_01: file đính kèm > 3MB",
+       "L": "L173–175",
+       "exp": "<response>⏎<code>82472</code>⏎<status>too big attachment</status>⏎<message>添付ファイルのサイズが合計3MBを超えています。</message>⏎</response>",
+       "file": {
+        "attach_file_01": "big3"
+       },
+       "code": "82472",
+       "status": "too big attachment"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L178",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L180–182",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L183–185",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "mail_lang: để trống",
+       "L": "L186–188",
+       "exp": "Request send successfully with  default value (「0：日本語」)",
+       "set": {
+        "mail_lang": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L189–191",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "csvfile: không chọn file",
+       "L": "L192–194",
+       "exp": "CODE,STATUS,MESSAGE⏎81442,no file,ファイルが存在しません。",
+       "file": {
+        "csvfile": "empty"
+       },
+       "code": "81442",
+       "status": "no file"
+      },
+      {
+       "title": "list_name: để trống",
+       "L": "L195–197",
+       "exp": "Request send successfully",
+       "set": {
+        "list_name": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "from_address: để trống",
+       "L": "L198–200",
+       "exp": "<response>⏎<code>82461</code>⏎<status>no from_address</status>⏎<message>from_addressを指定してください。</message>⏎</response>⏎",
+       "set": {
+        "from_address": ""
+       },
+       "code": "82461",
+       "status": "no from_address"
+      },
+      {
+       "title": "subject: để trống",
+       "L": "L201–203",
+       "exp": "<response>⏎<code>82462</code>⏎<status>no subject</status>⏎<message>subjectを指定してください。</message>⏎</response>",
+       "set": {
+        "subject": ""
+       },
+       "code": "82462",
+       "status": "no subject"
+      },
+      {
+       "title": "html_part: để trống",
+       "L": "L205–207",
+       "exp": "<response>⏎<code>82463</code>⏎<status>no body</status>⏎<message>text_partまたはhtml_partを指定してください。</message>⏎</response>",
+       "set": {
+        "html_part": ""
+       },
+       "code": "82463",
+       "status": "no body"
+      },
+      {
+       "title": "schedule_type: để trống",
+       "L": "L208–210",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "schedule_type": ""
+       },
+       "code": "82464",
+       "status": "bad schedule_type"
+      },
+      {
+       "title": "schedule_date: để trống",
+       "L": "L211–213",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "schedule_date": ""
+       },
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "report_option: để trống",
+       "L": "L214–216",
+       "exp": "Request send successfully with  default value (「1：送信する」)",
+       "set": {
+        "report_option": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "attach_file_01: không chọn file",
+       "L": "L217–219",
+       "exp": "Request send successfully",
+       "file": {
+        "attach_file_01": "empty"
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L221",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L223–225",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L226–228",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá mail_lang",
+       "L": "L229–231",
+       "exp": "Request send successfully with  default value (「0：日本語」)",
+       "omit": [
+        "mail_lang"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L232–234",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá csvfile",
+       "L": "L235–237",
+       "exp": "CODE,STATUS,MESSAGE⏎81442,no file,ファイルが存在しません。",
+       "omit": [
+        "csvfile"
+       ],
+       "code": "81442",
+       "status": "no file"
+      },
+      {
+       "title": "Xoá list_name",
+       "L": "L238–240",
+       "exp": "Request send successfully",
+       "omit": [
+        "list_name"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá from_address",
+       "L": "L241–243",
+       "exp": "<response>⏎<code>82461</code>⏎<status>no from_address</status>⏎<message>from_addressを指定してください。</message>⏎</response>⏎",
+       "omit": [
+        "from_address"
+       ],
+       "code": "82461",
+       "status": "no from_address"
+      },
+      {
+       "title": "Xoá subject",
+       "L": "L245–247",
+       "exp": "<response>⏎<code>82462</code>⏎<status>no subject</status>⏎<message>subjectを指定してください。</message>⏎</response>",
+       "omit": [
+        "subject"
+       ],
+       "code": "82462",
+       "status": "no subject"
+      },
+      {
+       "title": "Xoá html_part",
+       "L": "L249–251",
+       "exp": "<response>⏎<code>82463</code>⏎<status>no body</status>⏎<message>text_partまたはhtml_partを指定してください。</message>⏎</response>",
+       "omit": [
+        "html_part"
+       ],
+       "code": "82463",
+       "status": "no body"
+      },
+      {
+       "title": "Xoá schedule_type",
+       "L": "L252–254",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "schedule_type"
+       ],
+       "code": "82464",
+       "status": "bad schedule_type"
+      },
+      {
+       "title": "Xoá schedule_date",
+       "L": "L255–257",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "omit": [
+        "schedule_date"
+       ],
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "Xoá report_option",
+       "L": "L258–260",
+       "exp": "Request send successfully with  default value (「1：送信する」)",
+       "omit": [
+        "report_option"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá attach_file_01",
+       "L": "L261–263",
+       "exp": "Request send successfully",
+       "omit": [
+        "attach_file_01"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "lite",
+   "no": 3,
+   "action": "CreateNewMailLite",
+   "title": "API 個別メール配信予約 (put_lite_reserve_utf8.html)",
+   "base": "リクエストサーバ: https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); transport_password (ファイル転送用パスワード): API password setting on curuDBLess; charset (文字コード): UTF-8; mail_lang (配信言語):なし; return_format (取得する形式(CSV/XML)): XML; from_address (アドレス),from_name( 差出人名): email address; to_address (To):email address; replacement_data (顧客情報): no mandatory; mail_group_code (グループコード): no mandatory ( interger); subject (件名): Input subject; html_part (本文（HTML)): Input HTML body; text_part (本文（TEXT）):Input Text body; schedule_type (予約種別): 即時配信/ 予約配信/ なし/ 不正な値/ 数字以外; schedule_date (配信日時): yyyy/mm/dd hh:mm; report_option (レポートメールの送信) : 送信する; attach_file (添付０１): Insert attachment file; attach_file (添付０２-> 添付10): Insert attachment file",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "Request send successfully⏎Mail được đặt lịch gửi thành công⏎<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎<lite_mail_id>4</lite_mail_id>⏎</data>⏎</response>",
+       "L": "L266–286"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L289",
+       "exp": "Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L291–293",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L294–296",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "mail_lang = 5",
+       "L": "L297–299",
+       "exp": "<response>⏎<code>82475</code>⏎<status>bad mail_lang</status>⏎<message>mail_langには, 0～4 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "mail_lang": "5"
+       },
+       "code": "82475",
+       "status": "bad mail_lang"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L300–302",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "from_address = abc@#$.",
+       "L": "L303–305",
+       "exp": "<response>⏎<code>82460</code>⏎<status>bad from_address</status>⏎<message>from_addressがメールアドレスの形式ではありません。</message>⏎</response>",
+       "set": {
+        "from_address": "abc@#$."
+       },
+       "code": "82460",
+       "status": "bad from_address"
+      },
+      {
+       "title": "to_address = abc@#$.",
+       "L": "L306–308",
+       "exp": "<response>⏎<code>82480</code>⏎<status>bad to_address</status>⏎<message>to_addressがメールアドレスの形式ではありません。</message>⏎</response>",
+       "set": {
+        "to_address": "abc@#$."
+       },
+       "code": "82480",
+       "status": "bad to_address"
+      },
+      {
+       "title": "replacement_data = số cột tên mục và cột dữ liệu không khớp",
+       "L": "L309–311",
+       "exp": "<response>⏎<code>82482</code>⏎<status>bad replacement_data row number</status>⏎<message>replacement_dataの項目列とデータ列の数が合っていません。</message>⏎</response>",
+       "set": {
+        "replacement_data": "$REPL_MISMATCH"
+       },
+       "code": "82482",
+       "status": "bad replacement_data row number"
+      },
+      {
+       "title": "mail_group_code = グループ!!",
+       "L": "L312–314",
+       "exp": "<response>⏎<code>82486</code>⏎<status>bad mail_group_code</status>⏎<message>mail_group_codeには、20字以内の半角英数が指定可能です。</message>⏎</response>",
+       "set": {
+        "mail_group_code": "グループ!!"
+       },
+       "code": "82486",
+       "status": "bad mail_group_code"
+      },
+      {
+       "title": "subject = 901 ký tự",
+       "L": "L315–317",
+       "exp": "<response>⏎<code>82477</code>⏎<status>too long subject</status>⏎<message>subject の長さが上限を超えています。（900文字） </message>⏎</response>",
+       "set": {
+        "subject": "$LONG901"
+       },
+       "code": "82477",
+       "status": "too long subject"
+      },
+      {
+       "title": "text_part = 1 dòng 991 ký tự",
+       "L": "L318–320",
+       "exp": "<response>⏎<code>82478</code>⏎<status>too long text_part</status>⏎<message>text_part の1行の長さが上限を超えています。（半角：990文字, 全角：約330文字） </message>⏎</response>",
+       "set": {
+        "text_part": "$LONG991"
+       },
+       "code": "82478",
+       "status": "too long text_part"
+      },
+      {
+       "title": "schedule_type = 3",
+       "L": "L321–323",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "schedule_type": "3"
+       },
+       "code": "82464",
+       "status": "bad schedule_type"
+      },
+      {
+       "title": "schedule_date = abc",
+       "L": "L324–326",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "schedule_date": "abc"
+       },
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "report_option = abc",
+       "L": "L327–329",
+       "exp": "<response>⏎<code>81438</code>⏎<status>bad report_option</status>⏎<message>report_option には、0～2の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "report_option": "abc"
+       },
+       "code": "81438",
+       "status": "bad report_option"
+      },
+      {
+       "title": "attach_file_01: file đính kèm > 3MB",
+       "L": "L330–332",
+       "exp": "<response>⏎<code>82472</code>⏎<status>too big attachment</status>⏎<message>添付ファイルのサイズが合計3MBを超えています。</message>⏎</response>",
+       "file": {
+        "attach_file_01": "big3"
+       },
+       "code": "82472",
+       "status": "too big attachment"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L335",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L337–339",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L340–342",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>\"⏎",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "mail_lang: để trống",
+       "L": "L343–345",
+       "exp": "Request send successfully with  default value (「0：日本語」)",
+       "set": {
+        "mail_lang": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L346–348",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "from_address: để trống",
+       "L": "L349–351",
+       "exp": "<response>⏎<code>82461</code>⏎<status>no from_address</status>⏎<message>from_addressを指定してください。</message>⏎</response>⏎",
+       "set": {
+        "from_address": ""
+       },
+       "code": "82461",
+       "status": "no from_address"
+      },
+      {
+       "title": "to_address: để trống",
+       "L": "L352–354",
+       "exp": "<response>⏎<code>82479</code>⏎<status>no to_address</status>⏎<message>to_addressを指定してください。</message>⏎</response>",
+       "set": {
+        "to_address": ""
+       },
+       "code": "82479",
+       "status": "no to_address"
+      },
+      {
+       "title": "replacement_data: để trống",
+       "L": "L355–357",
+       "exp": "Request send successfully",
+       "set": {
+        "replacement_data": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_group_code: để trống",
+       "L": "L358–360",
+       "exp": "Request send successfully",
+       "set": {
+        "mail_group_code": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "subject: để trống",
+       "L": "L361–363",
+       "exp": "<response>⏎<code>82462</code>⏎<status>no subject</status>⏎<message>subjectを指定してください。</message>⏎</response>",
+       "set": {
+        "subject": ""
+       },
+       "code": "82462",
+       "status": "no subject"
+      },
+      {
+       "title": "html_part: để trống",
+       "L": "L365–367",
+       "exp": "<response>⏎<code>82463</code>⏎<status>no body</status>⏎<message>text_partまたはhtml_partを指定してください。</message>⏎</response>",
+       "set": {
+        "html_part": ""
+       },
+       "code": "82463",
+       "status": "no body"
+      },
+      {
+       "title": "text_part: để trống",
+       "L": "L368–370",
+       "exp": "Request send successfully",
+       "set": {
+        "text_part": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "schedule_type: để trống",
+       "L": "L371–373",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "schedule_type": ""
+       },
+       "code": "82464",
+       "status": "bad schedule_type"
+      },
+      {
+       "title": "schedule_date: để trống",
+       "L": "L374–376",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "schedule_date": ""
+       },
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "report_option: để trống",
+       "L": "L377–379",
+       "exp": "Request send successfully with  default value (「1：送信する」)",
+       "set": {
+        "report_option": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "attach_file_01: không chọn file",
+       "L": "L380–382",
+       "exp": "<response>⏎<code>82472</code>⏎<status>too big attachment</status>⏎<message>添付ファイルのサイズが合計3MBを超えています。</message>⏎</response>",
+       "file": {
+        "attach_file_01": "empty"
+       },
+       "code": "82472",
+       "status": "too big attachment"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L385",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L387–389",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L390–392",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá mail_lang",
+       "L": "L393–395",
+       "exp": "Request send successfully with  default value (「0：日本語」)",
+       "omit": [
+        "mail_lang"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L396–398",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá from_address",
+       "L": "L399–401",
+       "exp": "<response>⏎<code>82461</code>⏎<status>no from_address</status>⏎<message>from_addressを指定してください。</message>⏎</response>⏎",
+       "omit": [
+        "from_address"
+       ],
+       "code": "82461",
+       "status": "no from_address"
+      },
+      {
+       "title": "Xoá to_address",
+       "L": "L402–404",
+       "exp": "<response>⏎<code>82479</code>⏎<status>no to_address</status>⏎<message>to_addressを指定してください。</message>⏎</response>",
+       "omit": [
+        "to_address"
+       ],
+       "code": "82479",
+       "status": "no to_address"
+      },
+      {
+       "title": "Xoá replacement_data",
+       "L": "L405–407",
+       "exp": "Request send successfully",
+       "omit": [
+        "replacement_data"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_group_code",
+       "L": "L408–410",
+       "exp": "Request send successfully",
+       "omit": [
+        "mail_group_code"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá subject",
+       "L": "L412–414",
+       "exp": "<response>⏎<code>82462</code>⏎<status>no subject</status>⏎<message>subjectを指定してください。</message>⏎</response>",
+       "omit": [
+        "subject"
+       ],
+       "code": "82462",
+       "status": "no subject"
+      },
+      {
+       "title": "Xoá html_part",
+       "L": "L416–418",
+       "exp": "<response>⏎<code>82463</code>⏎<status>no body</status>⏎<message>text_partまたはhtml_partを指定してください。</message>⏎</response>",
+       "omit": [
+        "html_part"
+       ],
+       "code": "82463",
+       "status": "no body"
+      },
+      {
+       "title": "Xoá schedule_type",
+       "L": "L419–421",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "schedule_type"
+       ],
+       "code": "82464",
+       "status": "bad schedule_type"
+      },
+      {
+       "title": "Xoá schedule_date",
+       "L": "L422–424",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "omit": [
+        "schedule_date"
+       ],
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "Xoá report_option",
+       "L": "L425–427",
+       "exp": "Request send successfully",
+       "omit": [
+        "report_option"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá attach_file_01",
+       "L": "L428–430",
+       "exp": "Request send successfully with  default value (「1：送信する」)",
+       "omit": [
+        "attach_file_01"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "edit",
+   "no": 4,
+   "action": "EditMailSendSchedule",
+   "title": "API メール配信日時変更 (put_edit_utf8.html)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); transport_password (ファイル転送用パスワード): API password setting on curuDBLess; charset (文字コード): UTF-8; return_format (取得する形式(CSV/XML)): XML; mail_id (メールID); schedule_type(予約種別); schedule_date (予約配信): yyyy/mm/dd hh:mm",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎</response>",
+       "L": "L433–441"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L444",
+       "exp": "Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L446–448",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L449–451",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L452–454",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L455–457",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      },
+      {
+       "title": "schedule_date = abc",
+       "L": "L458–460",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "schedule_date": "abc"
+       },
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "schedule_type = 3",
+       "L": "L461–463",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "schedule_type": "3"
+       },
+       "code": "82464",
+       "status": "bad schedule_type"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L466",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L468–470",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L471–473",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L474–476",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L477–479",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      },
+      {
+       "title": "schedule_date: để trống",
+       "L": "L480–482",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "schedule_date": ""
+       },
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "schedule_type: để trống",
+       "L": "L483–485",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "schedule_type": ""
+       },
+       "code": "82464",
+       "status": "bad schedule_type"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L487",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L489–491",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L492–494",
+       "exp": "⏎<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L495–497",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L498–500",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      },
+      {
+       "title": "Xoá schedule_date",
+       "L": "L501–503",
+       "exp": "<response>⏎<code>82465</code>⏎<status>bad schedule_date</status>⏎<message>schedule_dateが正しく指定されていません。</message>⏎</response>",
+       "omit": [
+        "schedule_date"
+       ],
+       "code": "82465",
+       "status": "bad schedule_date"
+      },
+      {
+       "title": "Xoá schedule_type",
+       "L": "L504–506",
+       "exp": "<response>⏎<code>82464</code>⏎<status>bad schedule_type</status>⏎<message>schedule_typeには, 1～2 の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "schedule_type"
+       ],
+       "code": "82464",
+       "status": "bad schedule_type"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "cancel",
+   "no": 5,
+   "action": "CancelMailSchedule",
+   "title": "API メール配信キャンセル",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); transport_password (ファイル転送用パスワード): API password setting on curuDBLess; charset (文字コード): UTF-8; return_format (取得する形式(CSV/XML)): XML; mail_id (メールID)",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎</response>",
+       "L": "L509–515"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L518",
+       "exp": "Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L520–522",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L523–525",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L526–528",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L529–531",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L534",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L536–538",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L539–541",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L542–544",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L545–547",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L550",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L552–554",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L555–557",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L558–560",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L561–563",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "test",
+   "no": 6,
+   "action": "SendTestMail",
+   "title": "API テストメール送信 (put_test_mail_utf8.html)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); transport_password (ファイル転送用パスワード): API password setting on curuDBLess; charset (文字コード): UTF-8; return_format (取得する形式(CSV/XML)): XML; test_address (テストメール送信先): Input mail address; subject (件名): Input subject; text_part (本文（HTML)): Input HTML body; html_part (本文（TEXT)）:Input Text body",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎</response>",
+       "L": "L566–575"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L578",
+       "exp": "Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L580–582",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L583–585",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L586–588",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "test_address = abc@#$.",
+       "L": "L589–591",
+       "exp": "<response>⏎<code>82468</code>⏎<status>bad test_address</status>⏎<message>test_addressがメールアドレスの形式ではありません。</message>⏎</response>",
+       "set": {
+        "test_address": "abc@#$."
+       },
+       "code": "82468",
+       "status": "bad test_address"
+      },
+      {
+       "title": "subject = 901 ký tự",
+       "L": "L592–594",
+       "exp": "<response>⏎<code>82477</code>⏎<status>too long subject</status>⏎<message>subject の長さが上限を超えています。（900文字） </message>⏎</response>",
+       "set": {
+        "subject": "$LONG901"
+       },
+       "code": "82477",
+       "status": "too long subject"
+      },
+      {
+       "title": "text_part = 1 dòng 991 ký tự",
+       "L": "L595–597",
+       "exp": "<response>⏎<code>82478</code>⏎<status>too long text_part</status>⏎<message>text_part の1行の長さが上限を超えています。（半角：990文字, 全角：約330文字） </message>⏎</response>",
+       "set": {
+        "text_part": "$LONG991"
+       },
+       "code": "82478",
+       "status": "too long text_part"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L600",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L602–604",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L605–607",
+       "exp": "⏎<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L608–610",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "test_address: để trống",
+       "L": "L611–613",
+       "exp": "<response>⏎<code>82469</code>⏎<status>no test_address</status>⏎<message>test_addressを指定してください。</message>⏎</response>",
+       "set": {
+        "test_address": ""
+       },
+       "code": "82469",
+       "status": "no test_address"
+      },
+      {
+       "title": "subject: để trống",
+       "L": "L614–616",
+       "exp": "<response>⏎<code>82462</code>⏎<status>no subject</status>⏎<message>subjectを指定してください。</message>⏎</response>",
+       "set": {
+        "subject": ""
+       },
+       "code": "82462",
+       "status": "no subject"
+      },
+      {
+       "title": "text_part: để trống",
+       "L": "L618–620",
+       "exp": "<response>⏎<code>82463</code>⏎<status>no body</status>⏎<message>text_partまたはhtml_partを指定してください。</message>⏎</response>",
+       "set": {
+        "text_part": ""
+       },
+       "code": "82463",
+       "status": "no body"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L623",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L625–627",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L628–630",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L631–633",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá test_address",
+       "L": "L634–636",
+       "exp": "<response>⏎<code>82469</code>⏎<status>no test_address</status>⏎<message>test_addressを指定してください。</message>⏎</response>",
+       "omit": [
+        "test_address"
+       ],
+       "code": "82469",
+       "status": "no test_address"
+      },
+      {
+       "title": "Xoá subject",
+       "L": "L637–639",
+       "exp": "<response>⏎<code>82462</code>⏎<status>no subject</status>⏎<message>subjectを指定してください。</message>⏎</response>",
+       "omit": [
+        "subject"
+       ],
+       "code": "82462",
+       "status": "no subject"
+      },
+      {
+       "title": "Xoá text_part",
+       "L": "L640–642",
+       "exp": "<response>⏎<code>82463</code>⏎<status>no body</status>⏎<message>text_partまたはhtml_partを指定してください。</message>⏎</response>",
+       "omit": [
+        "text_part"
+       ],
+       "code": "82463",
+       "status": "no body"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "err",
+   "no": 7,
+   "action": "GetErrorAddressList",
+   "title": "API エラーアドレス一覧取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: エラーアドレス一覧取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data> </data>⏎</response>⏎Error mail list is displayed as same as data in system ⏎(メールアドレス,最終更新日,永続的,一時的,原因不明,合計)",
+       "L": "L645–652"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L654–657",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L658–660",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L661–663",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L664–666",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L667–669",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L671–674",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L675–677",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L678–680",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L681–683",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L684–687",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L690–691",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L692–694",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L695–696",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L697–699",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L700–702",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "maillist",
+   "no": 8,
+   "action": "GetMailList",
+   "title": "API メール一覧取得（一斉メール配信） (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: メール一覧取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; mail_status (メール状態: (1 : 配信待ち (đang chờ gửi)/ 2 : 配信中 (đang gửi)/ 3 : 配信完了 (gửi xong)/ 4 : 一時停止 (tạm ngưng gửi)/5 : キャンセル (hủy bỏ)/6 : 承認待ち (chờ phê duyệt)/7 : 差し戻し (trả về)); mail_type (メール形式: Mail type (1 : text/2 : HTML/3 : emoji/4 : decomail)); from_date (期間指定(FROM):YYYY/MM/DD); to_date (期間指定(TO): YYYY/MM/DD)",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎Mail list is displayed correctly",
+       "L": "L705–716"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L718–721",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L722–724",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L725–727",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L728–730",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L731–733",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_status = 9",
+       "L": "L734–736",
+       "exp": "<response>⏎<code>81463</code>⏎<status>bad mail_status</status>⏎<message>mail_statusには、1～7 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "mail_status": "9"
+       },
+       "code": "81463",
+       "status": "bad mail_status"
+      },
+      {
+       "title": "mail_type = 9",
+       "L": "L737–739",
+       "exp": "<response>⏎<code>81462</code>⏎<status>bad mail_type</status>⏎<message>mail_typeには、1～4 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "mail_type": "9"
+       },
+       "code": "81462",
+       "status": "bad mail_type"
+      },
+      {
+       "title": "from_date = abc",
+       "L": "L740–742",
+       "exp": "⏎<response>⏎<code>81464</code>⏎<status>bad date</status>⏎<message>from_dateもしくはto_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "from_date": "abc"
+       },
+       "code": "81464",
+       "status": "bad date"
+      },
+      {
+       "title": "to_date = abc",
+       "L": "L743–745",
+       "exp": "⏎<response>⏎<code>81464</code>⏎<status>bad date</status>⏎<message>from_dateもしくはto_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "to_date": "abc"
+       },
+       "code": "81464",
+       "status": "bad date"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L748–750",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L751–753",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L754–756",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L757–759",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L761–763",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_status: để trống",
+       "L": "L764–766",
+       "exp": "Request send successfully with  default value (1：配信待ち (chờ gửi) ～7：差戻し(reject))",
+       "set": {
+        "mail_status": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_type: để trống",
+       "L": "L767–769",
+       "exp": "Request send successfully with  default value (1：テキスト (text) ～4：デコメール(deco mail))",
+       "set": {
+        "mail_type": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "from_date: để trống",
+       "L": "L770–772",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "set": {
+        "from_date": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "to_date: để trống",
+       "L": "L773–775",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "set": {
+        "to_date": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L777–780",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L781–783",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L784–786",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L787–789",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L790–792",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_status",
+       "L": "L793–795",
+       "exp": "Request send successfully with  default value (1：配信待ち (chờ gửi) ～7：差戻し(reject))",
+       "omit": [
+        "mail_status"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_type",
+       "L": "L796–798",
+       "exp": "Request send successfully with  default value (1：テキスト (text) ～4：デコメール(deco mail))",
+       "omit": [
+        "mail_type"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá from_date",
+       "L": "L799–801",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "omit": [
+        "from_date"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá to_date",
+       "L": "L802–804",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "omit": [
+        "to_date"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "litelist",
+   "no": 9,
+   "action": "GetMailListLite",
+   "title": "API メール一覧取得（個別メール配信） (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: メール一覧取得(軽量版); transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; from_date (期間指定(FROM):YYYY/MM/DD); to_date (期間指定(TO): YYYY/MM/DD); mail_group_code (グループコード): 1; delivery_results(配信結果): 指定なし; open_html_mail(HTML開封); 指定なし",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎Mail list is displayed correctly",
+       "L": "L807–819"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L821–824",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L825–827",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L829–831",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L832–834",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L835–837",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "from_date = abc",
+       "L": "L838–840",
+       "exp": "⏎<response>⏎<code>81464</code>⏎<status>bad date</status>⏎<message>from_dateもしくはto_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "from_date": "abc"
+       },
+       "code": "81464",
+       "status": "bad date"
+      },
+      {
+       "title": "to_date = abc",
+       "L": "L841–843",
+       "exp": "⏎<response>⏎<code>81464</code>⏎<status>bad date</status>⏎<message>from_dateもしくはto_dateが正しく指定されていません。</message>⏎</response>",
+       "set": {
+        "to_date": "abc"
+       },
+       "code": "81464",
+       "status": "bad date"
+      },
+      {
+       "title": "mail_group_code = グループ!!",
+       "L": "L844–846",
+       "exp": "<response>⏎<code>82486</code>⏎<status>bad mail_group_code</status>⏎<message>mail_group_codeには、20字以内の半角英数が指定可能です。</message>⏎</response>",
+       "set": {
+        "mail_group_code": "グループ!!"
+       },
+       "code": "82486",
+       "status": "bad mail_group_code"
+      },
+      {
+       "title": "delivery_results = abc",
+       "L": "L847–849",
+       "exp": "<response>⏎<code>81472</code>⏎<status>bad delivery_results</status>⏎<message>delivery_results には, 0～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "delivery_results": "abc"
+       },
+       "code": "81472",
+       "status": "bad delivery_results"
+      },
+      {
+       "title": "open_html_mail = abc",
+       "L": "L850–852",
+       "exp": "<response>⏎<code>81473</code>⏎<status>bbad open_html_mail</status>⏎<message>open_html_mailには, 0～2 の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "open_html_mail": "abc"
+       },
+       "code": "81473",
+       "status": "bbad open_html_mail"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L856–857",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L858–860",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L861–863",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L864–866",
+       "exp": "⏎<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L867–869",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "from_date: để trống",
+       "L": "L870–872",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "set": {
+        "from_date": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "to_date: để trống",
+       "L": "L873–875",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "set": {
+        "to_date": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_group_code: để trống",
+       "L": "L876–878",
+       "exp": "<response>⏎<code>82486</code>⏎<status>bad mail_group_code</status>⏎<message>mail_group_codeには、20字以内の半角英数が指定可能です。</message>⏎</response>",
+       "set": {
+        "mail_group_code": ""
+       },
+       "code": "82486",
+       "status": "bad mail_group_code"
+      },
+      {
+       "title": "delivery_results: để trống",
+       "L": "L879–881",
+       "exp": "Request send successfully with  default value (「0：指定なし」)",
+       "set": {
+        "delivery_results": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "open_html_mail: để trống",
+       "L": "L882–884",
+       "exp": "Request send successfully with  default value (「0：指定なし」)",
+       "set": {
+        "open_html_mail": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L886–889",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L890–892",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L893–895",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L896–898",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L899–901",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá from_date",
+       "L": "L902–904",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "omit": [
+        "from_date"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá to_date",
+       "L": "L905–907",
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>",
+       "omit": [
+        "to_date"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_group_code",
+       "L": "L908–910",
+       "exp": "Request send successfully",
+       "omit": [
+        "mail_group_code"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá delivery_results",
+       "L": "L911–913",
+       "exp": "Request send successfully with  default value (「0：指定なし」)",
+       "omit": [
+        "delivery_results"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá open_html_mail",
+       "L": "L914–916",
+       "exp": "Request send successfully with  default value (「0：指定なし」)",
+       "omit": [
+        "open_html_mail"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "info",
+   "no": 10,
+   "action": "GetMailInfo",
+   "title": "API メール情報詳細取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: メール情報詳細取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; mail_id (メールID): integer (1,2,3,...)",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎<mail_id>1</mail_id>⏎<mail_status>配信完了</mail_status>⏎<start_date>2022/04/04 16:24</start_date>⏎<end_date>2022/04/04 16:24</end_date>⏎<list_name>1:customer_data_63_0_20220330_180427</list_name>⏎<number>2</number>⏎<success>2</success>⏎<error>0</error>⏎<mail_type>HTML</mail_type>⏎<from>kurumeru02 <au10@user01.haihaivmrv28.hdomain></from>⏎<subject>test</subject>⏎<text_part>https://translate.google.com/</text_part>⏎<html_part>https://translate.google.com/</html_part>⏎</data>⏎</response>⏎Mail list is displayed correctly",
+       "L": "L919–927"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L930–932",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L933–935",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L936–938",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L939–941",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L942–944",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L945–947",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L950–952",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L953–955",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L956–958",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L959–961",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L962–964",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L965–967",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L970–972",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L973–975",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L976–978",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L979–981",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L982–984",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L985–987",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sender",
+   "no": 11,
+   "action": "GetSenderLog",
+   "title": "API 配信結果アドレス一覧取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: 配信結果アドレス一覧取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; mail_id (メールID): integer (1,2,3,...)",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎<list>⏎<mail_address>au10@user01.haihaivmrv28.hdomain</mail_address>⏎<error_type/>⏎<error_info/>⏎</list>⏎<list>⏎<mail_address>cus02@user01.haihaivmrv28.hdomain</mail_address>⏎<error_type/>⏎<error_info/>⏎</list>⏎</data>⏎</response>⏎Mail list is displayed correctly",
+       "L": "L990–998"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L1001–1003",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L1004–1006",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L1007–1009",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L1010–1012",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L1013–1015",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L1016–1018",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L1021–1023",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L1024–1026",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L1027–1029",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L1030–1032",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L1033–1035",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L1036–1038",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L1041–1043",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L1044–1046",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L1047–1049",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L1050–1052",
+       "exp": "⏎<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L1053–1055",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L1056–1058",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "failure",
+   "no": 12,
+   "action": "GetFailureAddressList",
+   "title": "API 配信エラー情報取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: 配信結果アドレス一覧取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; mail_id (メールID): integer (1,2,3,...)",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎<list>⏎<mail_address>au10@user01.haihaivmrv28.hdomain</mail_address>⏎<error_type/>⏎<error_info/>⏎</list>⏎<list>⏎<mail_address>cus02@user01.haihaivmrv28.hdomain</mail_address>⏎<error_type/>⏎<error_info/>⏎</list>⏎</data>⏎</response>⏎Mail list is displayed correctly",
+       "L": "L1061–1069"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L1072–1074",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L1075–1077",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L1078–1080",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L1081–1083",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L1084–1086",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L1087–1089",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L1092–1094",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L1095–1097",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L1098–1100",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L1101–1103",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L1104–1106",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L1107–1109",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L1112–1114",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L1115–1117",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L1118–1120",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L1121–1123",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L1124–1126",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L1127–1129",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "read",
+   "no": 13,
+   "action": "GetHTMLReadAddressList",
+   "title": "API 開封アドレス一覧取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: 開封アドレス一覧取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; mail_id (メールID): integer (1,2,3,...); read_flag (開封フラグ: read/unread):  read",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎Mail list is displayed correctly",
+       "L": "L1132–1141"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L1144–1146",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L1147–1149",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L1150–1152",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L1153–1155",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L1156–1158",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L1159–1161",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      },
+      {
+       "title": "read_flag = abc",
+       "L": "L1162–1164",
+       "exp": "<response>⏎<code>81468</code>⏎<status>bad read_flag</status>⏎<message>read_flagには、「read」もしくは「unread」を指定してください。</message>⏎</response>",
+       "set": {
+        "read_flag": "abc"
+       },
+       "code": "81468",
+       "status": "bad read_flag"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L1167–1169",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L1170–1172",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L1173–1175",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L1176–1178",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L1179–1181",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L1182–1184",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      },
+      {
+       "title": "read_flag: để trống",
+       "L": "L1185–1187",
+       "exp": "Request send successfully with  default value (「read：開封したアドレス」)",
+       "set": {
+        "read_flag": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L1190–1192",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L1193–1195",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L1196–1198",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L1199–1201",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L1202–1204",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L1205–1207",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      },
+      {
+       "title": "Xoá read_flag",
+       "L": "L1208–1211",
+       "exp": "Request send successfully with  default value (「read：開封したアドレス」)",
+       "omit": [
+        "read_flag"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "click",
+   "no": 14,
+   "action": "GetClickMailAddressList",
+   "title": "API URLクリックアドレス一覧取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: URLクリックアドレス一覧取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML; mail_id (メールID): integer (1,2,3,...); read_flag (開封フラグ: clicked/unclicked):  clicked",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎Mail list is displayed correctly",
+       "L": "L1214–1223"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L1226–1228",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L1229–1231",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L1232–1234",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L1235–1237",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L1238–1240",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "mail_id = abc",
+       "L": "L1241–1243",
+       "exp": "<response>⏎<code>81467</code>⏎<status>bad mail_id</status>⏎<message>mail_idが整数ではない、または存在しないmail_idです。</message>⏎</response>",
+       "set": {
+        "mail_id": "abc"
+       },
+       "code": "81467",
+       "status": "bad mail_id"
+      },
+      {
+       "title": "click_flag = abc",
+       "L": "L1244–1246",
+       "exp": "<response>⏎<code>81468</code>⏎<status>bad read_flag</status>⏎<message>read_flagには、「read」もしくは「unread」を指定してください。</message>⏎</response>",
+       "set": {
+        "click_flag": "abc"
+       },
+       "code": "81468",
+       "status": "bad read_flag"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L1249–1251",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L1252–1254",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L1255–1257",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L1258–1260",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L1261–1263",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      },
+      {
+       "title": "mail_id: để trống",
+       "L": "L1264–1266",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "set": {
+        "mail_id": ""
+       },
+       "code": "81466",
+       "status": "no mail_id"
+      },
+      {
+       "title": "click_flag: để trống",
+       "L": "L1267–1269",
+       "exp": "Request send successfully with  default value (「read：開封したアドレス」)",
+       "set": {
+        "click_flag": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L1272–1274",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L1276–1278",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L1279–1281",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L1282–1284",
+       "exp": "⏎<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>⏎",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L1285–1287",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      },
+      {
+       "title": "Xoá mail_id",
+       "L": "L1288–1290",
+       "exp": "<response>⏎<code>81466</code>⏎<status>no mail_id</status>⏎<message>mail_idを指定してください。</message>⏎</response>",
+       "omit": [
+        "mail_id"
+       ],
+       "code": "81466",
+       "status": "no mail_id"
+      },
+      {
+       "title": "Xoá click_flag",
+       "L": "L1291–1293",
+       "exp": "Request send successfully with  default value (「read：開封したアドレス」)",
+       "omit": [
+        "click_flag"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "monthly",
+   "no": 15,
+   "action": "GetSendMailMonthlyReport",
+   "title": "API 月別メール配信数取得 (get_download)",
+   "base": "リクエストサーバ : https://●●●●●/■■■■■/api/index.php (●●●●●/■■■■■: URL login); 取得API: メール配信数レポート取得; transport_password (ファイル転送用パスワード: API password setting on curuDBLess); charset (文字コード: UTF-8   ); return_format (取得する形式(CSV/XML): XML",
+   "groups": [
+    {
+     "no": 1,
+     "title": "Có tham số và có giá trị (giá trị bình thường)",
+     "cases": [
+      {
+       "title": "Gửi request với toàn bộ giá trị bình thường",
+       "ok": true,
+       "exp": "<response>⏎<code>10200</code>⏎<status>success</status>⏎<message>成功</message>⏎<data>⏎<list>⏎<month>2021年05月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年06月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年07月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年08月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年09月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年10月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年11月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2021年12月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2022年01月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2022年02月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2022年03月</month>⏎<number>0</number>⏎</list>⏎<list>⏎<month>2022年04月</month>⏎<number>2</number>⏎</list>⏎</data>⏎</response>⏎The number of monthly mail delivery is returned correctly ",
+       "L": "L1296–1303"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "title": "Có tham số và có giá trị (giá trị lỗi)",
+     "cases": [
+      {
+       "title": "リクエストサーバ: URL sai",
+       "L": "L1305–1308",
+       "exp": "Request is not send⏎Request is not send",
+       "special": "badUrl"
+      },
+      {
+       "title": "取得API: giá trị sai",
+       "L": "L1309–1311",
+       "exp": "Request is not send",
+       "special": "badAction"
+      },
+      {
+       "title": "transport_password = wrong-password",
+       "L": "L1313–1315",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": "wrong-password"
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset = 4",
+       "L": "L1316–1318",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": "4"
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format = abc",
+       "L": "L1319–1321",
+       "exp": "CODE,STATUS,MESSAGE⏎81424,bad return_format,return_formatには、「csv」もしくは「xml」を指定してください。",
+       "set": {
+        "return_format": "abc"
+       },
+       "code": "81424",
+       "status": "bad return_format"
+      }
+     ]
+    },
+    {
+     "no": 3,
+     "title": "Có tham số nhưng không có giá trị",
+     "cases": [
+      {
+       "title": "リクエストサーバ: để trống",
+       "L": "L1324–1326",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "取得API: để trống",
+       "L": "L1327–1329",
+       "exp": "Request is not send",
+       "special": "emptyAction"
+      },
+      {
+       "title": "transport_password: để trống",
+       "L": "L1330–1332",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "set": {
+        "transport_password": ""
+       },
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "charset: để trống",
+       "L": "L1333–1335",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "set": {
+        "charset": ""
+       },
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "return_format: để trống",
+       "L": "L1336–1338",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "set": {
+        "return_format": ""
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "no": 4,
+     "title": "Tham số bị xoá khỏi request",
+     "cases": [
+      {
+       "title": "Xoá リクエストサーバ",
+       "L": "L1341–1343",
+       "exp": "Request is not send",
+       "special": "emptyUrl"
+      },
+      {
+       "title": "Xoá 取得API",
+       "L": "L1344–1346",
+       "exp": "Request is not send",
+       "special": "noAction"
+      },
+      {
+       "title": "Xoá transport_password",
+       "L": "L1348–1350",
+       "exp": "<response>⏎<code>81401</code>⏎<status>unauthorized</status>⏎<message>接続情報が正しくありません。</message>⏎</response>",
+       "omit": [
+        "transport_password"
+       ],
+       "code": "81401",
+       "status": "unauthorized"
+      },
+      {
+       "title": "Xoá charset",
+       "L": "L1351–1353",
+       "exp": "<response>⏎<code>81461</code>⏎<status>bad charset</status>⏎<message>charsetには、1～3の整数を指定してください。</message>⏎</response>",
+       "omit": [
+        "charset"
+       ],
+       "code": "81461",
+       "status": "bad charset"
+      },
+      {
+       "title": "Xoá return_format",
+       "L": "L1354–1356",
+       "exp": "Request send successfully with  default value (「csv」)",
+       "omit": [
+        "return_format"
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
