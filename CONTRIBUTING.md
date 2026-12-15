@@ -2,19 +2,6 @@
 
 Read this before your first pull request. It is short on purpose.
 
-## Which suite
-
-| Suite             | Folder                | Project        |
-| ----------------- | --------------------- | -------------- |
-| Important test    | `tests/important/`    | `important`    |
-| All Function test | `tests/all-function/` | `all-function` |
-
-- A spec lives in exactly one suite's folder. Never import one suite's spec from the other; shared logic goes
-  into a page object or a helper.
-- Pages, components and fixtures are shared. URLs, accounts and precondition data are not — never hardcode
-  them. Navigation uses the project's `baseURL`, accounts come from `getUser(suite, role)`, preconditions from
-  `getPreconditions(suite)`. The `suite` value comes from the `suite` fixture.
-
 ## Locators
 
 Pick the first one that works, in this order:
@@ -22,71 +9,72 @@ Pick the first one that works, in this order:
 1. `getByRole('button', { name: '登録' })`
 2. `getByLabel('ログインID')`
 3. `getByText('配信完了')`
-4. `locator('#id')` or `locator('[name="max_appts_per_assignee"]')`
+4. `locator('#id')` or `locator('[name="cust_prop_1001"]')`
 5. `nth()`, `first()`, CSS descent — last resort, and it needs a comment saying why
 
-The admin UI ships no `data-testid`. Smarty templates give many stable `name` attributes; reaching for one is
-fine when nothing above it fits.
+This mirrors what the team already uses in `haihaisend-e2e-impl`. The admin UI ships no
+`data-testid`, so roles and labels are what we have. Smarty templates do give us a lot of stable
+`name` attributes — reaching for one is fine when nothing above it fits.
 
-**Never invent a Japanese label.** Copy it from the live DOM or from the product's `template/ja_JP/*.tpl`. A
-label that "looks about right" is how a suite ends up green against a screen that does not exist.
+Never invent a Japanese label. Copy it from the live DOM or from `template/ja_JP/*.tpl` in
+haihai-dev. A label that "looks about right" is how a suite ends up green against a screen that
+does not exist.
 
 ## Page objects
 
 ```ts
-export class AppointmentFormListPage extends BasePage {
-  readonly commonSettingTab: Locator;
+export class CustomerListPage extends BasePage {
+  readonly csvImportLink: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.commonSettingTab = page.locator('div.fw-tab-btn li:nth-of-type(3) > a');
+    this.csvImportLink = page.getByRole('link', { name: 'CSV一括登録・削除' });
   }
 
-  async openCommonSetting(): Promise<void> {
-    await this.commonSettingTab.click();
+  async openCsvImport(): Promise<void> {
+    await this.csvImportLink.click();
   }
 }
 ```
 
-- Live in `src/pages/<feature>/<screen>.page.ts`, class named `<Screen>Page`.
-- Hold locators and actions. **No `expect` inside a page object** — assertions belong in specs, where a reader
-  can see what the test claims. Predicates are not assertions, but prefer asserting on the locator in the spec.
-- Extend `BasePage` for `page`, `main`, `gotoAction()` and `clickThroughDialogs()`. `LoginPage` is the one
-  exception.
-- Register every new page object in `src/fixtures/index.ts`.
-- No `force: true` — ESLint will stop you. A control that needs it points at the wrong locator.
+- Live in `src/pages/<feature>/<screen>-page.ts`, class named `<Screen>Page`.
+- Hold locators and actions. **No `expect` inside a page object** — assertions belong in specs,
+  where a reader can see what the test claims.
+- Extend `BasePage` to get `page`, `main`, `gotoAction()` and `clickThroughDialogs()`.
 - Public methods get a JSDoc line when the behaviour is not obvious from the name.
-
-### Navigating
-
-Use `gotoAction('AppointmentFormList')` rather than clicking down menus. It retries a throttled read once and
-fails loudly when the app turned you away.
 
 ### Submitting a form
 
-Use `clickThroughDialogs(control)` for anything that submits. The app's buttons raise a JS confirm and leave a
-beforeunload prompt armed; Playwright dismisses whatever nobody handles, so a plain `.click()` cancels the
-navigation and the page just sits there looking like the click missed.
+Use `clickThroughDialogs(control)` for anything that submits. The app's buttons call
+`buttonDeSubmit()`, which raises a JS confirm and leaves the beforeunload prompt armed —
+two dialogs, both needing acceptance. Playwright dismisses whatever nobody handles, so a plain
+`.click()` cancels the navigation and the page just sits there looking like the click missed.
+
+```ts
+async submitRegister(): Promise<void> {
+  await this.clickThroughDialogs(this.registerButton);
+}
+```
 
 ## Specs
 
 ```ts
 import { expect, test } from '@fixtures/index';
 
-test.describe('appointment common setting', () => {
-  test('every field survives a save and can be put back', async ({ appointmentSetting }) => {
+test.describe('customer import', () => {
+  test('bulk CSV import registers every row', async ({ customerListPage, dataNamespace }) => {
     // ...
   });
 });
 ```
 
-- Import `test` and `expect` from `@fixtures/index`, never from `@playwright/test`. That is what wires page
-  objects, `suite` and `dataNamespace` into the test.
-- Specs sit in `tests/<suite>/<feature>/`, named `<Feature>.<aspect>.spec.ts` — `smoke`, `flow`, `validation`,
-  `error`.
+- Import `test` and `expect` from `@fixtures/index`, never from `@playwright/test` directly.
+  That is what wires page objects and `dataNamespace` into your test.
+- File names follow `<Feature>.<aspect>.spec.ts` — `smoke`, `flow`, `validation`, `error`.
 - Test titles in English, one clear claim each.
 - Authentication is a given. Do not write login steps; the setup project handles it.
-- Do not pass `page` and build a page object by hand — take the fixture.
+- Put a `<Feature>.csv-coverage.md` next to the specs mapping them back to case numbers in the
+  重要機能テスト sheet.
 
 ## Assertions
 
@@ -97,34 +85,73 @@ await expect(page.getByText('登録が完了しました')).toBeVisible(); // ye
 expect(await page.getByText('登録が完了しました').isVisible()).toBe(true); // no
 ```
 
-The second form reads the value once and never waits, which is how a passing test starts failing at random.
-For values that arrive late — counters, batch results — use `expect.poll` with a generous timeout, or assert on
-something observable immediately. `waitForTimeout` is banned and ESLint will stop you.
+The second form reads the value once and never waits, which is exactly how a passing test starts
+failing at random. For values that arrive late — open counts, click counts, batch results — use
+`expect.poll` with a generous timeout.
+
+`waitForTimeout` is banned and ESLint will stop you. Wait on a condition instead.
 
 ## Test data
 
-Every worker shares one tenant account, so tests carve out their own space rather than their own login. Take the
-`dataNamespace` fixture and prefix anything you create with it:
+Every worker shares one tenant account, so tests carve out their own space rather than their own
+login. Take the `dataNamespace` fixture and prefix anything you create with it:
 
 ```ts
 test('...', async ({ dataNamespace }) => {
-  const name = `${dataNamespace}_form_01`;
+  const email = `${dataNamespace}_01@example.com`;
 });
 ```
 
+Two rules that follow from sharing an account:
+
 - Only touch rows carrying your own prefix.
-- Tenant-wide settings are borrowed, not owned: read the original, change it, and restore it in a `finally`, so
-  a failed assertion cannot leave the environment changed.
-- Anything that sweeps the whole tenant cannot run alongside other tests. Keep it in its own file and say so in a
-  comment.
-- Accounts and precondition data live in `src/data/<suite>/*.json` (git-ignored); commit only the
-  `*.example.json` shape.
+- Anything that sweeps the whole tenant — `CSV一括削除`, clearing all customer records — cannot
+  run in parallel with the rest. Keep it in its own file and say so in a comment.
 
-## Before you push
+The manual suite relies on a fixed set of mail addresses (`rakusdev@gmail.com`,
+`test@test.rakus.co.jp` for the error case, `dummy1/2@rakus.co.jp` for addresses meant to be
+excluded). Those carry meaning — use them as-is rather than generating random addresses.
 
-```bash
-npm run typecheck && npm run lint && npm run format:check
-```
+## Nothing reaches main without a second pair of eyes
 
-Nothing reaches `main` without a second pair of eyes. A spec is not a test asset until someone other than its
-author has approved it — hand-written or generated, and generated code needs the review more, not less.
+A spec is not a test asset until someone other than its author has approved it. That holds whether
+the spec was hand-written or generated: generated code is easier to produce than to read, so it
+needs the review more, not less.
+
+What that means in practice:
+
+- Every change lands through a pull request. `main` is not pushed to directly.
+- The approver is not the author. An approval from the person who wrote the branch is a stamp, not
+  a review.
+- An approval says which of the checklist items below were actually checked. `LGTM` on its own
+  tells the next reader nothing about what was looked at, and a large diff waved through in a few
+  minutes is indistinguishable from one nobody opened.
+- A spec sitting in an unmerged PR is not part of the suite. Coverage claims count merged specs.
+
+`main` currently has no branch protection rule, so the first two points are held by agreement
+rather than by the server. Worth turning on: require a pull request, require one approving review,
+dismiss stale approvals on push.
+
+## Review checklist
+
+Before asking for review:
+
+- [ ] `npm run typecheck` and `npm run lint` are clean
+- [ ] The test passes twice in a row, not just once
+- [ ] Every Japanese label traced to the live DOM or a `.tpl` file
+- [ ] No `waitForTimeout`, no `force: true`, no assertion on a value read into a variable
+- [ ] The test passes when run alone _and_ as part of the suite
+- [ ] Created data is namespaced, and cleaned up if it would otherwise pile up
+- [ ] `csv-coverage.md` updated
+
+## When a test turns flaky
+
+Look for the cause before adding a wait:
+
+1. Read the trace — `npm run trace test-results/<...>/trace.zip`. It shows the DOM at each step.
+2. Ask whether the assertion is really web-first.
+3. Ask whether another test is competing for the same data.
+4. Check whether the app is genuinely slow here (batch jobs, mail delivery) — that is what
+   `expect.poll` is for.
+
+A longer timeout that hides a real race just moves the failure to someone else's afternoon.

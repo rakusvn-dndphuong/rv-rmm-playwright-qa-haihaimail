@@ -1,0 +1,354 @@
+{
+  "_note": "Single source of truth for what 'done' means, per manual module. Do not hand-edit 'state' — let a verification run change it. Never delete an item: if it cannot be automated, mark it blocked and say what blocks it. A list that quietly drops the hard half is worse than no list.",
+  "_states": [
+    "not_started",
+    "active",
+    "blocked",
+    "passing"
+  ],
+  "_source": "重要機能テスト第7版 v10.4 — Google Sheet 1bQx7Cb_jed5GZnZ23HK2PeAcgFit3cEVeL-4OBcA3Ug, tab 'Important function test 7th version'",
+  "_moduleIndex": "Read straight from column A of the sheet on 2026-08-12: 19 module headers, numbered 0-19 with no 9 — the sheet skips it, the same way it skips 'Test item No.2' inside module 2. Every one of those 19 has an entry here. The first version of this file had only the 15 modules that tests/COVERAGE.md happened to mention, which is what comes of taking a derived file for the source: 3, 6, 14 and 16 were missing outright.",
+  "_lastFullRun": "2026-08-12 — 66 passed, 0 failed, 3.7 min, no rate-limit hit. That is the chromium project alone (66 tests); the 7 unit tests and the setup project are not in the number. Reproducing it needs the saved session in playwright/.auth/tenant.json and no setup dependency — plain `npm test` cannot reach it while .env has no TEST_PASSWORD, and instead reports 1 failed / 7 passed / 66 did not run in ~15s (re-measured 2026-08-12 11:00). An evidence line that omits how a run was produced is a line nobody can check.",
+  "repo": "rv-rmm-playwright-qa",
+  "product": "rmm",
+  "_scope": "配配メール only — tenant TTAccount02 on haihaivmrv32.hdomain, which is what .env points at and what every selector in src/pages was probed against. RMM's other product, クルメル, is an OEM build on the same codebase but a different host and tenant; its coverage lives in docs/e2e-coverage-curumeru-v4.4.md and nothing in this file applies to it. Two coverage files sit side by side in docs/ — read the product line before quoting either.",
+  "features": [
+    {
+      "id": "M0-1",
+      "behavior": "0.事前準備 #1 — login once per suite and share the session as storage state",
+      "verification": "npx playwright test tests/smoke/login.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M0-2",
+      "behavior": "0.事前準備 #2 — export customer records, Shift_JIS default plus the UTF-8 option",
+      "verification": "npx playwright test tests/customer/CustomerCsvExport.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M0-3",
+      "behavior": "0.事前準備 #3 — bulk delete customer records, scoped to rows the run created",
+      "verification": "npx playwright test tests/customer/CustomerCsv.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M0-4",
+      "behavior": "0.事前準備 #4 — 配信リストを確定するタイミング switches and is restored; asserts 「メール送信時」 does not exist",
+      "verification": "npx playwright test tests/setting/BasicSetting.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M0-5",
+      "behavior": "0.事前準備 #5 — back number of 重要機能テストグループ１ is published and its public URL has the expected shape",
+      "verification": "npx playwright test tests/group/GroupDeliveryList.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — read-only half; does not toggle 公開/掲載",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M0-6",
+      "behavior": "0.事前準備 #6/#7 — register customers into the copy-source group and plan",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Writes into groups the manual suite shares, and this repo has no agreed way to undo it"
+    },
+    {
+      "id": "M0-8",
+      "behavior": "0.事前準備 #8 — API token exists and API IP restriction is しない (read-only)",
+      "verification": "npx playwright test tests/setting/BasicSetting.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — regeneration deliberately not automated",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M1-1",
+      "behavior": "1.顧客登録 #1 — CSV bulk registration through the wizard",
+      "verification": "npx playwright test tests/customer/CustomerCsv.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M1-2",
+      "behavior": "1.顧客登録 #2 — public form on port 8002 registers a customer record end to end",
+      "verification": "npx playwright test tests/form/InquiryFormRegistration.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M1-3",
+      "behavior": "1.顧客登録 #3 — registration by sending an empty mail, and the 登録完了のお知らせ the app answers with",
+      "verification": "npx playwright test tests/group/KaraMailRegistration.flow.spec.ts --project=chromium",
+      "state": "passing",
+      "evidence": "uncommitted — 2 tests, passed twice; reply read out of rvtest04@wbmail01.tk.domain",
+      "testedAt": "2026-08-19"
+    },
+    {
+      "id": "M1-4",
+      "behavior": "1.顧客登録 #4/#5 — copy a delivery list into a group and check the destination count",
+      "verification": "npx playwright test tests/group/GroupDeliveryList.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — creates and deletes its own group",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M2-draft",
+      "behavior": "2. Group mail — format dialog, STEP1 fields, draft saved to 一時保存 and deleted",
+      "verification": "npx playwright test tests/group/GroupMailDraft.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — sending stays manual",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M2-send",
+      "behavior": "2. Group mail — STEP2-4, 配信予約 with 配信中止, 配信禁止時間帯, and 即時配信 through to the delivered mail",
+      "verification": "npx playwright test tests/group/GroupMailSchedule.flow.spec.ts tests/group/GroupMailBanTime.flow.spec.ts tests/group/GroupMailSend.flow.spec.ts --project=chromium",
+      "state": "passing",
+      "evidence": "uncommitted — 3 specs, each passed twice; the send lands in rvtest04@wbmail01.tk.domain and is read back",
+      "testedAt": "2026-08-19"
+    },
+    {
+      "id": "M2-memory",
+      "behavior": "2. Group mail — メモリー配信",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "The is_memory_send checkbox renders only for an HTML mail and only when the feature is enabled for the tenant. Whether TTAccount02 has it enabled is unmeasured — the STEP4 template gates it, and no spec has reached STEP4 with an HTML mail yet."
+    },
+    {
+      "id": "M3-step-register",
+      "behavior": "3. Quản lý customer record Đăng ký (Step) — register customers into 重要機能テストプラン１ by CSV, by form, and by kara mail (sheet rows 209-216)",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "All three paths write into 重要機能テストプラン１, a plan the manual suite shares. The kara mail path is no longer blocked on sending — src/mail/smtp.ts does that — only on writing into a shared plan."
+    },
+    {
+      "id": "M4-plan",
+      "behavior": "4. Step mail — a plan is registered through both wizard screens, lands スタンバイ with no scenario, then is deleted",
+      "verification": "npx playwright test tests/stepmail/StepMailPlanLifecycle.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M4-scenario",
+      "behavior": "4. Step mail — write the scenario, switch the plan on, verify what arrives",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Turning a plan on starts sending on its own schedule to whoever is in its list, and the result can only be read in a mailbox. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
+    },
+    {
+      "id": "M5-status",
+      "behavior": "5. 配信状態 items 4 and 6 — bulk move 配信可能 ⇄ 配信停止 inside a group the spec owns, counters and rows checked",
+      "verification": "npx playwright test tests/group/DeliveryStatus.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — builds and deletes its own group",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M5-sync",
+      "behavior": "5. 配信状態 item 1 — 配信状態の自動同期",
+      "verification": "will not be written without a decision",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Switching it on propagates 配信停止 across every group and step-mail plan retroactively, and switching it off does not undo that. Needs an explicit decision or a tenant this suite owns outright"
+    },
+    {
+      "id": "M5-cancel",
+      "behavior": "5. 配信状態 items 2 and 3 — cancel from a form and by kara mail",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "解除 by kara mail needs 空メール設定（解除） configured on gid=1, which it is not (kmtype=1 shows the setup invitation). The form path is separate. Sending is solved: src/mail/smtp.ts reaches the tenant host on port 25."
+    },
+    {
+      "id": "M6-ab-register",
+      "behavior": "6. A／B test mail（Đăng ký) — CSV bulk registration into 【A/Bテスト】重要機能テストグループ１ (sheet rows 278-281)",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Writes into a group the manual suite shares, and the sheet asks for a personal address to be added to the CSV so a human can read what arrives"
+    },
+    {
+      "id": "M7-ab",
+      "behavior": "7. A/B test — the wizard through STEP3 for both mails",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "STEP4 commits a real send; every step from 10 on reads an inbox. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
+    },
+    {
+      "id": "M8-tag",
+      "behavior": "8. MA — a 来訪タグ is registered, lands with 来訪回数 0, and is removed",
+      "verification": "npx playwright test tests/ma/VisitTagLifecycle.flow.spec.ts",
+      "state": "passing",
+      "evidence": "61d87ae, then full run 66/66 at faf74a2",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M10-visit",
+      "behavior": "10. MA — counting an actual web visit against the tag",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "The tag can be hosted via src/utils/local-page-host.ts, but 来訪回数 is batched — a spec that visited and waited would prove nothing inside a run"
+    },
+    {
+      "id": "M11-cv",
+      "behavior": "11. Conversion measurement — CV tag on a reachable page, same journey in four browsers",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Needs a hosted page plus Chrome, Edge, Firefox and Safari with cookies carried between visits — the sheet says so outright"
+    },
+    {
+      "id": "M12-follow",
+      "behavior": "12. Follow mail",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "The whole module is send-then-check-what-arrived. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
+    },
+    {
+      "id": "M13-csvapi",
+      "behavior": "13. CSV一括処理API — custcsv/import through to 一括登録・削除の処理結果 showing 【API連携】 完了 成功1 失敗0",
+      "verification": "npx playwright test tests/api/TenantApi.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — queued job, polled through the result screen",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M14-special-address",
+      "behavior": "14. Đăng ký, xóa mail address đặc biệt — CSV bulk register into 【特殊メールアドレス配信】重要機能テストグループ, then bulk delete the same file (sheet rows 479-486)",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "The group it names, 【特殊メールアドレス配信】重要機能テストグループ, does not exist on the tenant — measured 2026-08-12, 配信グループ has exactly 4 rows and none of them is it. Ask before creating it: a group the sheet expects but the tenant lacks is a question for whoever maintains the manual suite, not something a spec should invent"
+    },
+    {
+      "id": "M15-api",
+      "behavior": "15. 連携API — all seven endpoints, parameter handling pinned per endpoint",
+      "verification": "npx playwright test tests/api/TenantApi.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — 11 tests; measuredatalist/get rejects a missing measuretype with 100, inquiryformanswerlist/get answers a missing formid with 200",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M15-data",
+      "behavior": "15. API — the data path of measuredatalist/get and inquiryformanswerlist/get",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Both need rows that only a delivered **and opened** mail produces. A readable mailbox (rvtest04@wbmail01.tk.domain, measured 2026-08-19) covers delivery but not the open, which is what generates the measurement row."
+    },
+    {
+      "id": "M16-attachment",
+      "behavior": "16. 添付ファイル under the STORAGE method — attach at STEP1, the ##__file_1__## code, and the substituted download URL in the delivered mail (sheet rows 543-578)",
+      "verification": "npx playwright test tests/group/GroupMailAttachment.flow.spec.ts --project=chromium",
+      "state": "passing",
+      "evidence": "uncommitted — passed twice; the delivered body carries an https .../attachment/ URL and the download URL is disabled in cleanup",
+      "testedAt": "2026-08-19"
+    },
+    {
+      "id": "M16-download",
+      "behavior": "16. 添付ファイル — actually downloading the file from the delivered URL, and the HTML-mail variant",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "The spec asserts the URL shape but never fetches it. Doing so needs a request that carries no tenant session, and the download counter it would move is batched on a 30-minute lag the sheet states at row 566. The HTML variant (rows 567-578) additionally needs the responsive editor iframe, which no spec types into yet."
+    },
+    {
+      "id": "M17-form",
+      "behavior": "17. Inquiry form — created, designed, published, answered, counted, deleted",
+      "verification": "npx playwright test tests/form/InquiryFormLifecycle.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — teardown unpublishes before deleting, because a published form cannot be deleted",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M17-mails",
+      "behavior": "17. 通知設定 / サンクスメール, and フォーム表示回数",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Both mails are only observable as a delivered mail; 表示回数 carries a five-minute lag the sheet states at row 572. Reading delivered mail is no longer the unknown: the app delivers to rvtest04@wbmail01.tk.domain and that box is readable from this network (measured 2026-08-19). src/mail/pop3.ts reads that box from inside the suite, so the remaining obstacle is the one named above."
+    },
+    {
+      "id": "M18-admin",
+      "behavior": "18. Popup — image popup created, listed, read on its detail screen, deleted",
+      "verification": "npx playwright test tests/popup/PopupLifecycle.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — image deleted with the popup, unlike the manual module",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M18-display",
+      "behavior": "18. Popup — steps 12-19: renders behind the 共通タグ, minimises, reopens, closes for good, and its link 302s",
+      "verification": "npx playwright test tests/popup/PopupDisplay.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — page served from 127.0.0.1; Private Network Access blocks a route-fulfilled page",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M18-counters",
+      "behavior": "18. Popup — リアクション数 and the other counters",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Batched. Two minutes after a click the tenant answered with a 302 for, リアクション数 was still 0. The click is asserted by its redirect instead"
+    },
+    {
+      "id": "M19-setting",
+      "behavior": "19. 日程調整の共通設定 steps 1-9 — all five fields changed, read back from editor and view, then restored",
+      "verification": "npx playwright test tests/appointment/AppointmentCommonSetting.flow.spec.ts",
+      "state": "passing",
+      "evidence": "faf74a2 — full run 66/66",
+      "testedAt": "2026-08-12"
+    },
+    {
+      "id": "M19-calendar",
+      "behavior": "19. Appointment form — steps 10 onward",
+      "verification": "not yet written",
+      "state": "blocked",
+      "evidence": "",
+      "testedAt": "",
+      "blockedReason": "Step 20 links a real Google or Microsoft calendar; step 61 reads a mail"
+    },
+    {
+      "id": "FW-health",
+      "behavior": "Framework health — twelve top-level screens render, module structure holds, navigation guard tells its failure modes apart, CSV helpers round-trip",
+      "verification": "npx playwright test tests/smoke tests/unit",
+      "state": "passing",
+      "evidence": "faf74a2 — SessionGuard proves a dead session and a bad action produce different errors",
+      "testedAt": "2026-08-12"
+    }
+  ]
+}

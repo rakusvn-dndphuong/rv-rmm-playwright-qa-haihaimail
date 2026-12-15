@@ -3,9 +3,10 @@ import type { Locator, Page } from '@playwright/test';
 /**
  * Primary navigation bar of the tenant (`<ul class="fw-gnavi-blue">`).
  *
- * Each action/label pair was read verbatim from the live DOM of `index.php?action=Home`. Labels are
- * hard-coded in the `.tpl` templates and drift between releases, so this is the one file to touch
- * when the product moves to a new version.
+ * Each action/label pair below was read verbatim from the live DOM of
+ * `index.php?action=Home` — none of it is inferred from route names. Labels are hard-coded in
+ * the `.tpl` templates and will drift between releases, so this is the one file to touch when
+ * the product moves to v10.5.
  */
 export const GLOBAL_NAV = {
   home: { action: 'Home', label: 'ホーム' },

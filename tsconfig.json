@@ -18,15 +18,18 @@
     "skipLibCheck": true,
     "noEmit": true,
 
+    "baseUrl": ".",
     "paths": {
-      "@config/*": ["./src/config/*"],
-      "@fixtures/*": ["./src/fixtures/*"],
-      "@pages/*": ["./src/pages/*"],
-      "@components/*": ["./src/components/*"],
-      "@data/*": ["./src/data/*"],
-      "@utils/*": ["./src/utils/*"]
+      "@api/*": ["src/api/*"],
+      "@config/*": ["src/config/*"],
+      "@fixtures/*": ["src/fixtures/*"],
+      "@pages/*": ["src/pages/*"],
+      "@components/*": ["src/components/*"],
+      "@data/*": ["src/data/*"],
+      "@utils/*": ["src/utils/*"],
+      "@mail/*": ["src/mail/*"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts", "playwright.config.ts", "playwright.curumeru.config.ts"],
   "exclude": ["node_modules", "test-results", "playwright-report"]
 }

@@ -1,18 +1,21 @@
 {
-  "name": "rv-rmm-playwright-qa-haihaimail",
+  "name": "rv-rmm-playwright-qa",
   "version": "0.1.0",
   "private": true,
-  "description": "End-to-end test framework for RMM (配配メール) — Playwright + TypeScript. Two suites: Important test and All Function test.",
+  "description": "End-to-end test framework for RMM (配配メール) — Playwright + TypeScript",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "playwright test",
-    "test:important": "playwright test --project=important",
-    "test:all-function": "playwright test --project=all-function",
+    "test": "playwright test --project=unit --project=chromium",
+    "test:unit": "playwright test --project=unit",
+    "setup:curumeru": "playwright test -c playwright.curumeru.config.ts --project=setup",
+    "test:curumeru": "playwright test -c playwright.curumeru.config.ts --project=curumeru",
+    "test:all": "playwright test",
+    "test:smoke": "playwright test --project=chromium tests/smoke",
     "test:ui": "playwright test --ui",
-    "test:debug": "playwright test --debug",
-    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --project=chromium --debug",
+    "test:headed": "playwright test --project=chromium --headed",
     "report": "playwright show-report",
     "trace": "playwright show-trace",
     "codegen": "playwright codegen --ignore-https-errors",
@@ -23,15 +26,18 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.59.1",
-    "@types/node": "^25.6.2",
-    "dotenv": "^17.4.2",
-    "eslint": "^10.3.0",
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.61.1",
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "^22.19.1",
+    "dotenv": "^17.2.3",
+    "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-playwright": "^2.10.2",
-    "prettier": "^3.8.3",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0"
+    "eslint-plugin-playwright": "^2.2.2",
+    "imapflow": "^2.12.1",
+    "mailparser": "^3.14.5",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4"
   }
 }
