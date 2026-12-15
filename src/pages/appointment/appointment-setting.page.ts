@@ -20,10 +20,12 @@ export type AppointmentCommonSetting = {
  * 日程調整の共通設定 (`action=AppointmentFormCommonSetting`) and its editor
  * (`action=EditAppointmentFormCommonSetting`).
  *
- * Tenant-wide, so a spec that changes anything here owes the tenant the old values back.
+ * Tenant-wide, so a spec that changes anything here owes the tenant the old values back — the same
+ * bargain `setting/BasicSetting.flow.spec.ts` makes with 配信リストを確定するタイミング.
  *
- * Values are read off the editor rather than the view screen: the view prints them as prose while
- * the editor holds them in fields that can be read back exactly, which a round-trip needs.
+ * Values are read off the editor rather than the view screen. The view prints them as prose
+ * (「・Add ・Plus」, or a bare dash when a box is off) while the editor holds them in fields that
+ * can be read back exactly, which is what a round-trip needs.
  */
 export class AppointmentSettingPage extends BasePage {
   readonly maxPerAssignee: Locator;
@@ -57,29 +59,32 @@ export class AppointmentSettingPage extends BasePage {
 
   /** Reads the editor's current values. Assumes the editor is open. */
   async read(): Promise<AppointmentCommonSetting> {
+    const lines = (value: string) =>
+      value
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
     return {
       maxPerAssignee: await this.maxPerAssignee.inputValue(),
-      countingKeywords: toLines(await this.countingKeywords.inputValue()),
+      countingKeywords: lines(await this.countingKeywords.inputValue()),
       fullDayIsFree: await this.fullDayIsFree.isChecked(),
       noPlanIsFree: await this.noPlanIsFree.isChecked(),
-      excludingKeywords: toLines(await this.excludingKeywords.inputValue()),
+      excludingKeywords: lines(await this.excludingKeywords.inputValue()),
     };
   }
 
-  /** Fills every field and saves. Assumes the editor is open. */
-  async save(values: AppointmentCommonSetting): Promise<void> {
-    await this.maxPerAssignee.selectOption(values.maxPerAssignee);
-    await this.countingKeywords.fill(values.countingKeywords.join('\n'));
-    await this.fullDayIsFree.setChecked(values.fullDayIsFree);
-    await this.noPlanIsFree.setChecked(values.noPlanIsFree);
-    await this.excludingKeywords.fill(values.excludingKeywords.join('\n'));
+  /**
+   * Fills the editor and saves. 保存 goes through the app's `buttonDeSubmit`, so it raises the
+   * usual confirm and beforeunload pair.
+   */
+  async save(setting: AppointmentCommonSetting): Promise<void> {
+    await this.maxPerAssignee.selectOption(setting.maxPerAssignee);
+    await this.countingKeywords.fill(setting.countingKeywords.join('\n'));
+    await this.excludingKeywords.fill(setting.excludingKeywords.join('\n'));
+    await this.fullDayIsFree.setChecked(setting.fullDayIsFree);
+    await this.noPlanIsFree.setChecked(setting.noPlanIsFree);
+
     await this.clickThroughDialogs(this.saveButton);
   }
-}
-
-function toLines(value: string): string[] {
-  return value
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
 }

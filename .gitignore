@@ -1,16 +1,11 @@
-# Dependencies
 node_modules/
 
-# Credentials — never commit (one file per suite)
+# Credentials — never commit
 .env
 .env.*
 !.env.example
 
-# Per-suite data holding real accounts and environment-specific records
-src/data/*/users.json
-src/data/*/preconditions.json
-
-# Session state produced by the auth setup projects
+# Session state produced by the auth setup project
 playwright/.auth/
 
 # Test run artifacts
