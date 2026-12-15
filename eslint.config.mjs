@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/', 'playwright/'],
+    ignores: ['node_modules/', 'curumeru-all-feature/', 'test-results/', 'playwright-report/', 'blob-report/', 'playwright/'],
   },
 
   js.configs.recommended,

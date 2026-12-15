@@ -1,0 +1,19 @@
+{
+  "name": "curumeru-all-feature",
+  "version": "1.0.0",
+  "description": "E2E Playwright cho クルメル 全機能テスト v4.4",
+  "scripts": {
+    "test": "playwright test",
+    "test:all-feature": "playwright test tests/all-feature",
+    "cleanup": "node tools/cleanup-e2e-templates.mjs DB --delete && node tools/cleanup-e2e-templates.mjs DBLESS --delete"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "dotenv": "^16.4.5"
+  },
+  "private": true
+}
