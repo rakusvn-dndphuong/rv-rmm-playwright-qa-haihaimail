@@ -7,6 +7,8 @@ import type { TestOptions } from './src/fixtures/options';
 // shares the same data prefix.
 const runId = process.env.E2E_RUN_ID ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 
+const CURUMERU_SPECS = /tests[\\/]curumeru[\\/]/;
+
 export default defineConfig<TestOptions>({
   testDir: './tests',
   outputDir: './test-results',
@@ -65,6 +67,8 @@ export default defineConfig<TestOptions>({
     // Raising this needs one login per worker, which needs more tenant accounts than we have.
     {
       name: 'chromium',
+      // クルメル specs run only under playwright.curumeru.config.ts, with their own env and session.
+      testIgnore: CURUMERU_SPECS,
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
       workers: 1,
@@ -72,12 +76,14 @@ export default defineConfig<TestOptions>({
     // The two below stand ready for cross-browser regression runs; `npm test` skips them.
     {
       name: 'firefox',
+      testIgnore: CURUMERU_SPECS,
       use: { ...devices['Desktop Firefox'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
       workers: 1,
     },
     {
       name: 'webkit',
+      testIgnore: CURUMERU_SPECS,
       use: { ...devices['Desktop Safari'], storageState: STORAGE_STATE },
       dependencies: ['setup'],
       workers: 1,

@@ -30,6 +30,6 @@
       "@mail/*": ["src/mail/*"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts", "playwright.config.ts", "playwright.curumeru.config.ts"],
   "exclude": ["node_modules", "test-results", "playwright-report"]
 }

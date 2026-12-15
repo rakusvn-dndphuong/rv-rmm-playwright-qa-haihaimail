@@ -20,11 +20,17 @@ export class LoginPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.loginIdInput = page.getByLabel('ログインID');
-    this.passwordInput = page.getByLabel('パスワード');
-    this.submitButton = page.getByRole('button', { name: 'ログイン' });
+    // 配配メール: proper <label for>, `#loginForm`, a button named ログイン.
+    // クルメル (Ver 4.5.2, measured 2026-11-20): no <label>, no form id, `#loginid` / `#password`,
+    // and `<input type="submit" name="login">` whose accessible name is "Submit".
+    // Each locator accepts either layout so the same page object serves both products.
+    this.loginIdInput = page.locator('#loginid').or(page.getByLabel('ログインID'));
+    this.passwordInput = page.locator('#password').or(page.getByLabel('パスワード'));
+    this.submitButton = page
+      .locator('input[type="submit"][name="login"]')
+      .or(page.getByRole('button', { name: 'ログイン' }));
     this.forgotPasswordLink = page.getByRole('link', { name: 'パスワードを忘れた方はこちら' });
-    this.form = page.locator('#loginForm');
+    this.form = page.locator('#loginForm').or(page.locator('#loginid'));
   }
 
   async goto(): Promise<void> {

@@ -9,6 +9,8 @@
   "scripts": {
     "test": "playwright test --project=unit --project=chromium",
     "test:unit": "playwright test --project=unit",
+    "setup:curumeru": "playwright test -c playwright.curumeru.config.ts --project=setup",
+    "test:curumeru": "playwright test -c playwright.curumeru.config.ts --project=curumeru",
     "test:all": "playwright test",
     "test:smoke": "playwright test --project=chromium tests/smoke",
     "test:ui": "playwright test --ui",
@@ -26,11 +28,14 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@playwright/test": "1.61.1",
+    "@types/mailparser": "^3.9.0",
     "@types/node": "^22.19.1",
     "dotenv": "^17.2.3",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-playwright": "^2.2.2",
+    "imapflow": "^2.12.1",
+    "mailparser": "^3.14.5",
     "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.4"

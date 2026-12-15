@@ -1,6 +1,10 @@
 import { config as loadDotEnv } from 'dotenv';
 
-loadDotEnv();
+// One suite, two products. `E2E_PRODUCT` (set by `playwright.<product>.config.ts`) picks
+// `.env.<product>` and its own storage state, so a run for one product can never read the other's
+// host, tenant or credentials. Unset means 配配メール and the plain `.env`, exactly as before.
+const product = process.env.E2E_PRODUCT?.trim();
+loadDotEnv({ path: product ? `.env.${product}` : '.env' });
 
 /**
  * Reads a required environment variable. Missing values stop the run immediately with a
@@ -79,7 +83,7 @@ export const urls = {
 } as const;
 
 /** Storage state written by tests/setup/auth.setup.ts and shared by every worker. */
-export const STORAGE_STATE = 'playwright/.auth/tenant.json';
+export const STORAGE_STATE = product ? `playwright/.auth/${product}.json` : 'playwright/.auth/tenant.json';
 
 /**
  * The app routes through a front controller — `index.php?action=<X>` — rather than by path.
